@@ -20,173 +20,311 @@ library(sandwich)
 
 # 1 Restatapi
 
-
 # 2 Toc. eurostat
+```{r}
+# xml skal ha mer detaljert info
+# toc_xml <- get_eurostat_toc()
+# tekstversjonen har trolig nok info for vårt formål
+toc_txt <- get_eurostat_toc(mode = "txt")
+```
 
 
-# 3 GDP NUTS 3
+# 3 GDP NUTS 
+```{r}
+gdp_tabs <- toc_txt |>
+  # Regex AND external to regex
+  filter(
+    str_detect(
+      string = title,
+      # For å matche både små og store bokstaver
+      pattern = '[Gg][Dd][Pp]'
+      # AND vha. &
+    ) &
+    str_detect(
+      string = title,
+      # For å matche både små og store bokstaver og
+      # space eller ikke før 3
+      pattern = '[Nn][Uu][Tt][Ss]\\s*3'
+    )
+  ) |>
+  select(title, code)
+```
+
+```{r}
+gdp_tabs |>
+  select(title, code) |>
+  flextable() |>
+  width(1, width = 3.5) |>
+  width(2, width = 1.5)
+```
+```{r}
+# description nama_10r_3gdp
+dsd_gdp <- get_eurostat_dsd("nama_10r_3gdp")
+```
+
+```{r}
+dsd_gdp |>
+  filter(concept %in% c('freq', 'unit')) |>
+  flextable() |>
+  width(j = 1, width = 1) |>
+  width(j = 2, width = 2) |>
+  width(j = 3, width = 2)
+```
+```{r}
+dsd_gdp |>
+  filter(concept %in% c('geo')) |>
+  head(n = 10) |>
+  flextable() |>
+  width(j = 1, width = 1) |>
+  width(j = 2, width = 2) |>
+  width(j = 3, width = 2)
+```
+```{r}
+#| lst-label: lst-nama
+#| lst-cap: Henter GDP data på NUTS3 nivå.
+#| eval: true
+#| cache: true
+
+# Gross domestic product (GDP) at current market prices by NUTS 3 regions
+# id: nama_10r_3gdp
+
+gdp <- get_eurostat_data(
+  id = "nama_10r_3gdp",
+  filters = list(
+    # neste linje viser hvordan vi kunne ha hentet ut data
+    # for spesifiserte land
+    # geo = c("AT", "DE", "DK", "FR"),
+    nuts_level = "3",
+    unit = "MIO_PPS_EU27_2020"
+  ),
+  exact_match = FALSE,
+  date_filter = 2000:2024,
+  stringsAsFactors = FALSE
+) |>
+  mutate(
+    gdp_n3 = 1000000 * values
+  ) |>
+  select(-c(unit, values)) |>
+  # Vil bare ha NUTS 3 nivå (5 karakterer).
+  # Vil aggregere selv til NUTS2, NUTS1 og NUTSc
+  filter(str_length(geo) == 5) |>
+  as_tibble()
+```
+
+```{r}
+dim(gdp)
+
+gdp
+```
+
+```{r}
+gdp <- gdp |>
+  filter(!str_detect(geo, "ZZZ$"))
+
+dim(gdp)
+```
+
+```{r}
+gdp_ie <- gdp |>
+  filter(str_starts(geo, "IE")) |>
+  mutate(time = as.integer(time)) |>
+  group_by(geo) |>
+  complete(time = 2000:2023) |>
+  arrange(time) |>
+  mutate(
+    gdp_n3 = zoo::na.approx(
+      gdp_n3, x = time, na.rm = FALSE
+    )
+  ) |>
+  ungroup() |>
+  mutate(time = as.character(time))
+
+gdp <- gdp |>
+  filter(!str_starts(geo, "IE")) |>
+  bind_rows(gdp_ie) |>
+  arrange(geo, time)
+```
+
+```{r}
+gdp |>
+  filter(
+    str_starts(geo, "IE"),
+    time %in% c("2015", "2016", "2017")
+  )
+```
+
+```{r}
+land_mangler <- gdp |>
+  mutate(nc = str_sub(geo, 1, 2)) |>
+  group_by(nc) |>
+  summarise(
+    har_2024 = any(time == "2024" & !is.na(gdp_n3)),
+    .groups = "drop"
+  ) |>
+  filter(!har_2024)
+
+print(land_mangler, n = 11)
+```
+
+```{r}
+gdp_2024 <- gdp |>
+  filter(str_sub(geo, 1, 2) %in% land_mangler$nc) |>
+  filter(!is.na(gdp_n3), time != "2024") |>
+  group_by(geo) |>
+  arrange(time) |>
+  slice_tail(n = 2) |>
+  filter(n() == 2) |>
+  summarise(
+    gdp_n3 = last(gdp_n3) +
+      (2024 - as.integer(last(time))) *
+      (last(gdp_n3) - first(gdp_n3)) /
+      (as.integer(last(time)) - as.integer(first(time))),
+    time = "2024",
+    .groups = "drop"
+  )
+
+gdp <- gdp |>
+  anti_join(gdp_2024, by = c("geo", "time")) |>
+  bind_rows(gdp_2024) |>
+  arrange(geo, time)
+```
+
+For å estimere manglende BNP-verdier for 2024 har vi benyttet lineær ekstrapolering basert på de to siste tilgjengelige observasjonene for hver NUTS3-region. Vi antar at den årlige absolutte endringen i BNP fortsetter frem til 2024. En svakhet ved metoden er at den ikke tar hensyn til eventuelle økonomiske endringer i perioden.
+
+```{r}
+gdp |>
+  mutate(n0 = str_sub(geo, 1, 2)) |>
+  count(n0, geo) |>
+  group_by(n0) |>
+  summarise(
+    min = min(n),
+    maks = max(n),
+    diff = maks - min
+  ) |>
+  print(n = 34)
+```
 
 
 # 4 Population demo_r_pjanaggr3
 
-
 ## 4.1 Oppgave
+```{r}
+pop_tabs <- toc_txt |>
+  filter(
+    str_detect(title, "[Pp]opulation") &
+    str_detect(title, "[Nn][Uu][Tt][Ss]\\s*3")
+  ) |>
+  select(title, code)
+
+pop_tabs |>
+  flextable() |>
+  width(j = 1, width = 3.5) |>
+  width(j = 2, width = 1.5)
+```
+
+## 4.2 Oppgave
 
 
-## 4.2 Oppgave 
+## 4.3 Oppgave
 
+## 4.4 Oppgave
 
-## 4.3 Oppgave 
+## 4.5 Oppgave
 
+## 4.6 Oppgave
 
-## 4.4 Oppgave 
+## 4.7 Oppgave
 
-
-## 4.5 Oppgave 
-
-
-## 4.6 Oppgave 
-
-
-## 4.7 Oppgave 
-
-
-## 4.8 Oppgave 
-
+## 4.8 Oppgave
 
 # 5 Beregning av Gini på NUTS2, NUTS1 og NUTSc nivå
 
-
 ## 5.1 Gini-koeffisient for NUTS2
 
+## 5.2 Oppgave
 
-## 5.2 Oppgave 
+## 5.3 Oppgave
 
+## 5.4 Oppgave
 
-## 5.3 Oppgave 
+## 5.5 Oppgave
 
+## 5.6 Oppgave
 
-## 5.4 Oppgave 
+# 6 "Nestete" datastrukturer
 
+## 6.1 Oppgave
 
-## 5.5 Oppgave 
+## 6.2 Oppgave
 
+## 6.3 Oppgave
 
-## 5.6 Oppgave 
+## 6.4 Oppgave
 
+## 6.5 Oppgave
 
-# 6 "Nestete" datastrukturer 
+## 6.6 Oppgave
 
+## 6.7 Oppgave
 
-## 6.1 Oppgave 
+## 6.8 Oppgave
 
+# 7 Resultatet
 
-## 6.2 Oppgave 
+# 8 Plots som viser utviklingen
 
+## 8.1 Oppgave
 
-## 6.3 Oppgave 
-
-
-## 6.4 Oppgave 
-
-
-## 6.5 Oppgave 
-
-
-## 6.6 Oppgave 
-
-
-## 6.7 Oppgave 
-
-
-## 6.8 Oppgave 
-
-
-# 7 Resultatet 
-
-
-# 8 Plots som viser utviklingen 
-
-
-## 8.1 Oppgave 
-
-
-## 8.2 Oppgave 
-
+## 8.2 Oppgave
 
 ## 8.3 Oppgave
 
-
-## 8.4 Oppgave 
-
+## 8.4 Oppgave
 
 # 9 Hvordan er verdiskapningen fordelt mellom regionene i ulike land?
 
-
 ## 9.1 Spania
 
-
-## 9.2 Oppgave 
-
+## 9.2 Oppgave
 
 ## 9.3 Tyskland
 
-
 ## 9.4 Oppgave
 
-
-## 9.5 Oppgave 
-
+## 9.5 Oppgave
 
 # 10 Frankrike
 
+## 10.1 Oppgave
 
-## 10.1 Oppgave 
+## 10.2 Oppgave
 
+## 10.3 Oppgave
 
-## 10.2 Oppgave 
+## 10.4 Oppgave
 
-
-## 10.3 Oppgave 
-
-
-## 10.4 Oppgave 
-
-
-# 11 Enkle modeller 
-
+# 11 Enkle modeller
 
 ## 11.1 "Data Science" modeller
 
+## 11.2 Oppgave
 
-## 11.2 Oppgave 
+## 11.3 Oppgave
 
+## 11.4 Oppgave
 
-## 11.3 Oppgave 
+## 11.5 Oppgave
 
+## 11.6 Oppgave
 
-## 11.4 Oppgave 
+## 11.7 Oppgave
 
+## 11.8 Oppgave
 
-## 11.5 Oppgave 
+## 11.9 Oppgave
 
+## 11.10 Oppgave
 
-## 11.6 Oppgave 
-
-
-## 11.7 Oppgave 
-
-
-## 11.8 Oppgave 
-
-
-## 11.9 Oppgave 
-
-
-## 11.10 Oppgave 
-
-
-## 11.11 Oppgave 
-
+## 11.11 Oppgave
 
 ## 11.12 Oppgave

@@ -1,0 +1,192 @@
+---
+title: "Arbeidskrav-4"
+format: html
+editor: visual
+---
+
+```{r}
+#| label: setup
+#| message: false
+library(tidyverse)
+library(readxl)
+library(restatapi)
+library(DescTools)
+library(ggrepel)
+library(flextable)
+library(modelr)
+library(broom)
+library(sandwich)
+```
+
+# 1 Restatapi
+
+
+# 2 Toc. eurostat
+
+
+# 3 GDP NUTS 3
+
+
+# 4 Population demo_r_pjanaggr3
+
+
+## 4.1 Oppgave
+
+
+## 4.2 Oppgave 
+
+
+## 4.3 Oppgave 
+
+
+## 4.4 Oppgave 
+
+
+## 4.5 Oppgave 
+
+
+## 4.6 Oppgave 
+
+
+## 4.7 Oppgave 
+
+
+## 4.8 Oppgave 
+
+
+# 5 Beregning av Gini på NUTS2, NUTS1 og NUTSc nivå
+
+
+## 5.1 Gini-koeffisient for NUTS2
+
+
+## 5.2 Oppgave 
+
+
+## 5.3 Oppgave 
+
+
+## 5.4 Oppgave 
+
+
+## 5.5 Oppgave 
+
+
+## 5.6 Oppgave 
+
+
+# 6 "Nestete" datastrukturer 
+
+
+## 6.1 Oppgave 
+
+
+## 6.2 Oppgave 
+
+
+## 6.3 Oppgave 
+
+
+## 6.4 Oppgave 
+
+
+## 6.5 Oppgave 
+
+
+## 6.6 Oppgave 
+
+
+## 6.7 Oppgave 
+
+
+## 6.8 Oppgave 
+
+
+# 7 Resultatet 
+
+
+# 8 Plots som viser utviklingen 
+
+
+## 8.1 Oppgave 
+
+
+## 8.2 Oppgave 
+
+
+## 8.3 Oppgave
+
+
+## 8.4 Oppgave 
+
+
+# 9 Hvordan er verdiskapningen fordelt mellom regionene i ulike land?
+
+
+## 9.1 Spania
+
+
+## 9.2 Oppgave 
+
+
+## 9.3 Tyskland
+
+
+## 9.4 Oppgave
+
+
+## 9.5 Oppgave 
+
+
+# 10 Frankrike
+
+
+## 10.1 Oppgave 
+
+
+## 10.2 Oppgave 
+
+
+## 10.3 Oppgave 
+
+
+## 10.4 Oppgave 
+
+
+# 11 Enkle modeller 
+
+
+## 11.1 "Data Science" modeller
+
+
+## 11.2 Oppgave 
+
+
+## 11.3 Oppgave 
+
+
+## 11.4 Oppgave 
+
+
+## 11.5 Oppgave 
+
+
+## 11.6 Oppgave 
+
+
+## 11.7 Oppgave 
+
+
+## 11.8 Oppgave 
+
+
+## 11.9 Oppgave 
+
+
+## 11.10 Oppgave 
+
+
+## 11.11 Oppgave 
+
+
+## 11.12 Oppgave

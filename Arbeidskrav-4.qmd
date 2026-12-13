@@ -223,6 +223,64 @@ pop_tabs |>
 ```
 
 ## 4.2 Oppgave
+```{r}
+toc_txt <- get_eurostat_toc(mode = "txt")
+```
+
+
+```{r}
+toc_txt |>
+  filter(str_detect(title, "[Pp]opulation") &
+         str_detect(title, "[Nn][Uu][Tt][Ss]\\s*3")) |>
+  select(title, code)
+```
+```{r}
+dsd_pop <- get_eurostat_dsd("nama_10r_3popgdp")
+head(dsd_pop, 11)
+```
+
+```{r}
+pop <- get_eurostat_data(
+  id = "nama_10r_3popgdp",
+  filters = list(nuts_level = "3", unit = "THS"),
+  exact_match = FALSE,
+  date_filter = 2000:2024,
+  stringsAsFactors = FALSE
+) |>
+  
+  as_tibble() |>
+  filter(str_length(geo) == 5) |>
+  mutate(
+    time = as.integer(as.character(time)),
+    pop_n3 = 1000 * values         
+  ) |>
+  
+  select(geo, time, pop_n3) |>
+  complete(geo, time = 2000:2024)  
+
+```
+
+```{r}
+pop <- pop |>
+  group_by(geo) |>
+  mutate(
+    pop_n3 = if_else(
+      time == 2024 & is.na(pop_n3),
+      pop_n3[time == 2023] * (pop_n3[time == 2023] / pop_n3[time == 2020])^(1/3),
+      pop_n3
+    )
+  ) |>
+  ungroup()
+```
+
+```{r}
+dim(pop)
+```
+
+```{r}
+#| paged.print: false
+pop
+```
 
 
 ## 4.3 Oppgave

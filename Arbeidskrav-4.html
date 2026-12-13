@@ -74,7 +74,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="Arbeidskrav-4_files/libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="Arbeidskrav-4_files/libs/bootstrap/bootstrap.min.js"></script>
 <link href="Arbeidskrav-4_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="Arbeidskrav-4_files/libs/bootstrap/bootstrap-215b371544c282197b31c8aa00ce3677.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="Arbeidskrav-4_files/libs/bootstrap/bootstrap-917079515d91bccb85b543faf8aa8bb6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="Arbeidskrav-4_files/libs/tabwid-1.1.3/tabwid.css" rel="stylesheet">
+<script src="Arbeidskrav-4_files/libs/tabwid-1.1.3/tabwid.js"></script>
 
 
 </head>
@@ -120,17 +122,482 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="toc.-eurostat" class="level1">
 <h1>2 Toc. eurostat</h1>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># xml skal ha mer detaljert info</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># toc_xml &lt;- get_eurostat_toc()</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># tekstversjonen har trolig nok info for vårt formål</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>toc_txt <span class="ot">&lt;-</span> <span class="fu">get_eurostat_toc</span>(<span class="at">mode =</span> <span class="st">"txt"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 </section>
-<section id="gdp-nuts-3" class="level1">
-<h1>3 GDP NUTS 3</h1>
+<section id="gdp-nuts" class="level1">
+<h1>3 GDP NUTS</h1>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>gdp_tabs <span class="ot">&lt;-</span> toc_txt <span class="sc">|&gt;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Regex AND external to regex</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">str_detect</span>(</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>      <span class="at">string =</span> title,</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>      <span class="co"># For å matche både små og store bokstaver</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>      <span class="at">pattern =</span> <span class="st">'[Gg][Dd][Pp]'</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>      <span class="co"># AND vha. &amp;</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">&amp;</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">str_detect</span>(</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>      <span class="at">string =</span> title,</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>      <span class="co"># For å matche både små og store bokstaver og</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>      <span class="co"># space eller ikke før 3</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>      <span class="at">pattern =</span> <span class="st">'[Nn][Uu][Tt][Ss]</span><span class="sc">\\</span><span class="st">s*3'</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(title, code)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>gdp_tabs <span class="sc">|&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(title, code) <span class="sc">|&gt;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">flextable</span>() <span class="sc">|&gt;</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">width</span>(<span class="dv">1</span>, <span class="at">width =</span> <span class="fl">3.5</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">width</span>(<span class="dv">2</span>, <span class="at">width =</span> <span class="fl">1.5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="tabwid"><style>.cl-19276768{}.cl-19243c82{font-family:'Helvetica';font-size:11pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-19257a2a{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:5pt;padding-top:5pt;padding-left:5pt;padding-right:5pt;line-height: 1;background-color:transparent;}.cl-19259712{width:3.5in;background-color:transparent;vertical-align: middle;border-bottom: 1.5pt solid rgba(102, 102, 102, 1.00);border-top: 1.5pt solid rgba(102, 102, 102, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-19259713{width:1.5in;background-color:transparent;vertical-align: middle;border-bottom: 1.5pt solid rgba(102, 102, 102, 1.00);border-top: 1.5pt solid rgba(102, 102, 102, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-19259714{width:3.5in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-1925971c{width:1.5in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-1925971d{width:3.5in;background-color:transparent;vertical-align: middle;border-bottom: 1.5pt solid rgba(102, 102, 102, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-1925971e{width:1.5in;background-color:transparent;vertical-align: middle;border-bottom: 1.5pt solid rgba(102, 102, 102, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style><table data-quarto-disable-processing="true" class="cl-19276768"><thead><tr style="overflow-wrap:break-word;"><th class="cl-19259712"><p class="cl-19257a2a"><span class="cl-19243c82">title</span></p></th><th class="cl-19259713"><p class="cl-19257a2a"><span class="cl-19243c82">code</span></p></th></tr></thead><tbody><tr style="overflow-wrap:break-word;"><td class="cl-19259714"><p class="cl-19257a2a"><span class="cl-19243c82">Average annual population to calculate regional GDP data (thousand persons) by NUTS 3 region</span></p></td><td class="cl-1925971c"><p class="cl-19257a2a"><span class="cl-19243c82">nama_10r_3popgdp</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1925971d"><p class="cl-19257a2a"><span class="cl-19243c82">Gross domestic product (GDP) at current market prices by NUTS 3 region</span></p></td><td class="cl-1925971e"><p class="cl-19257a2a"><span class="cl-19243c82">nama_10r_3gdp</span></p></td></tr></tbody></table></div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># description nama_10r_3gdp</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>dsd_gdp <span class="ot">&lt;-</span> <span class="fu">get_eurostat_dsd</span>(<span class="st">"nama_10r_3gdp"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>dsd_gdp <span class="sc">|&gt;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(concept <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">'freq'</span>, <span class="st">'unit'</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">flextable</span>() <span class="sc">|&gt;</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">width</span>(<span class="at">j =</span> <span class="dv">1</span>, <span class="at">width =</span> <span class="dv">1</span>) <span class="sc">|&gt;</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">width</span>(<span class="at">j =</span> <span class="dv">2</span>, <span class="at">width =</span> <span class="dv">2</span>) <span class="sc">|&gt;</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">width</span>(<span class="at">j =</span> <span class="dv">3</span>, <span class="at">width =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="tabwid"><style>.cl-1b603884{}.cl-1b5d52b8{font-family:'Helvetica';font-size:11pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-1b5e9fec{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:5pt;padding-top:5pt;padding-left:5pt;padding-right:5pt;line-height: 1;background-color:transparent;}.cl-1b5eae88{width:1in;background-color:transparent;vertical-align: middle;border-bottom: 1.5pt solid rgba(102, 102, 102, 1.00);border-top: 1.5pt solid rgba(102, 102, 102, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-1b5eae92{width:2in;background-color:transparent;vertical-align: middle;border-bottom: 1.5pt solid rgba(102, 102, 102, 1.00);border-top: 1.5pt solid rgba(102, 102, 102, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-1b5eae93{width:1in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-1b5eae94{width:2in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-1b5eaea6{width:1in;background-color:transparent;vertical-align: middle;border-bottom: 1.5pt solid rgba(102, 102, 102, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-1b5eaea7{width:2in;background-color:transparent;vertical-align: middle;border-bottom: 1.5pt solid rgba(102, 102, 102, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style><table data-quarto-disable-processing="true" class="cl-1b603884"><thead><tr style="overflow-wrap:break-word;"><th class="cl-1b5eae88"><p class="cl-1b5e9fec"><span class="cl-1b5d52b8">concept</span></p></th><th class="cl-1b5eae92"><p class="cl-1b5e9fec"><span class="cl-1b5d52b8">code</span></p></th><th class="cl-1b5eae92"><p class="cl-1b5e9fec"><span class="cl-1b5d52b8">name</span></p></th></tr></thead><tbody><tr style="overflow-wrap:break-word;"><td class="cl-1b5eae93"><p class="cl-1b5e9fec"><span class="cl-1b5d52b8">freq</span></p></td><td class="cl-1b5eae94"><p class="cl-1b5e9fec"><span class="cl-1b5d52b8">A</span></p></td><td class="cl-1b5eae94"><p class="cl-1b5e9fec"><span class="cl-1b5d52b8">Annual</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1b5eae93"><p class="cl-1b5e9fec"><span class="cl-1b5d52b8">unit</span></p></td><td class="cl-1b5eae94"><p class="cl-1b5e9fec"><span class="cl-1b5d52b8">MIO_EUR</span></p></td><td class="cl-1b5eae94"><p class="cl-1b5e9fec"><span class="cl-1b5d52b8">Million euro</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1b5eae93"><p class="cl-1b5e9fec"><span class="cl-1b5d52b8">unit</span></p></td><td class="cl-1b5eae94"><p class="cl-1b5e9fec"><span class="cl-1b5d52b8">EUR_HAB</span></p></td><td class="cl-1b5eae94"><p class="cl-1b5e9fec"><span class="cl-1b5d52b8">Euro per inhabitant</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1b5eae93"><p class="cl-1b5e9fec"><span class="cl-1b5d52b8">unit</span></p></td><td class="cl-1b5eae94"><p class="cl-1b5e9fec"><span class="cl-1b5d52b8">EUR_HAB_EU27_2020</span></p></td><td class="cl-1b5eae94"><p class="cl-1b5e9fec"><span class="cl-1b5d52b8">Euro per inhabitant in percentage of the EU27 (from 2020) average</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1b5eae93"><p class="cl-1b5e9fec"><span class="cl-1b5d52b8">unit</span></p></td><td class="cl-1b5eae94"><p class="cl-1b5e9fec"><span class="cl-1b5d52b8">MIO_NAC</span></p></td><td class="cl-1b5eae94"><p class="cl-1b5e9fec"><span class="cl-1b5d52b8">Million units of national currency</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1b5eae93"><p class="cl-1b5e9fec"><span class="cl-1b5d52b8">unit</span></p></td><td class="cl-1b5eae94"><p class="cl-1b5e9fec"><span class="cl-1b5d52b8">MIO_PPS_EU27_2020</span></p></td><td class="cl-1b5eae94"><p class="cl-1b5e9fec"><span class="cl-1b5d52b8">Million purchasing power standards (PPS, EU27 from 2020)</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1b5eae93"><p class="cl-1b5e9fec"><span class="cl-1b5d52b8">unit</span></p></td><td class="cl-1b5eae94"><p class="cl-1b5e9fec"><span class="cl-1b5d52b8">PPS_EU27_2020_HAB</span></p></td><td class="cl-1b5eae94"><p class="cl-1b5e9fec"><span class="cl-1b5d52b8">Purchasing power standard (PPS, EU27 from 2020), per inhabitant</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1b5eaea6"><p class="cl-1b5e9fec"><span class="cl-1b5d52b8">unit</span></p></td><td class="cl-1b5eaea7"><p class="cl-1b5e9fec"><span class="cl-1b5d52b8">PPS_HAB_EU27_2020</span></p></td><td class="cl-1b5eaea7"><p class="cl-1b5e9fec"><span class="cl-1b5d52b8">Purchasing power standard (PPS, EU27 from 2020), per inhabitant in percentage of the EU27 (from 2020) average</span></p></td></tr></tbody></table></div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>dsd_gdp <span class="sc">|&gt;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(concept <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">'geo'</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="at">n =</span> <span class="dv">10</span>) <span class="sc">|&gt;</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">flextable</span>() <span class="sc">|&gt;</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">width</span>(<span class="at">j =</span> <span class="dv">1</span>, <span class="at">width =</span> <span class="dv">1</span>) <span class="sc">|&gt;</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">width</span>(<span class="at">j =</span> <span class="dv">2</span>, <span class="at">width =</span> <span class="dv">2</span>) <span class="sc">|&gt;</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">width</span>(<span class="at">j =</span> <span class="dv">3</span>, <span class="at">width =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="tabwid"><style>.cl-1b678e68{}.cl-1b64f2c0{font-family:'Helvetica';font-size:11pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-1b661218{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:5pt;padding-top:5pt;padding-left:5pt;padding-right:5pt;line-height: 1;background-color:transparent;}.cl-1b661ec0{width:1in;background-color:transparent;vertical-align: middle;border-bottom: 1.5pt solid rgba(102, 102, 102, 1.00);border-top: 1.5pt solid rgba(102, 102, 102, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-1b661ec1{width:2in;background-color:transparent;vertical-align: middle;border-bottom: 1.5pt solid rgba(102, 102, 102, 1.00);border-top: 1.5pt solid rgba(102, 102, 102, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-1b661eca{width:1in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-1b661ecb{width:2in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-1b661ecc{width:1in;background-color:transparent;vertical-align: middle;border-bottom: 1.5pt solid rgba(102, 102, 102, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-1b661ecd{width:2in;background-color:transparent;vertical-align: middle;border-bottom: 1.5pt solid rgba(102, 102, 102, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style><table data-quarto-disable-processing="true" class="cl-1b678e68"><thead><tr style="overflow-wrap:break-word;"><th class="cl-1b661ec0"><p class="cl-1b661218"><span class="cl-1b64f2c0">concept</span></p></th><th class="cl-1b661ec1"><p class="cl-1b661218"><span class="cl-1b64f2c0">code</span></p></th><th class="cl-1b661ec1"><p class="cl-1b661218"><span class="cl-1b64f2c0">name</span></p></th></tr></thead><tbody><tr style="overflow-wrap:break-word;"><td class="cl-1b661eca"><p class="cl-1b661218"><span class="cl-1b64f2c0">geo</span></p></td><td class="cl-1b661ecb"><p class="cl-1b661218"><span class="cl-1b64f2c0">EU27_2020</span></p></td><td class="cl-1b661ecb"><p class="cl-1b661218"><span class="cl-1b64f2c0">European Union - 27 countries (from 2020)</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1b661eca"><p class="cl-1b661218"><span class="cl-1b64f2c0">geo</span></p></td><td class="cl-1b661ecb"><p class="cl-1b661218"><span class="cl-1b64f2c0">BE</span></p></td><td class="cl-1b661ecb"><p class="cl-1b661218"><span class="cl-1b64f2c0">Belgium</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1b661eca"><p class="cl-1b661218"><span class="cl-1b64f2c0">geo</span></p></td><td class="cl-1b661ecb"><p class="cl-1b661218"><span class="cl-1b64f2c0">BE1</span></p></td><td class="cl-1b661ecb"><p class="cl-1b661218"><span class="cl-1b64f2c0">Région de Bruxelles-Capitale/Brussels Hoofdstedelijk Gewest</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1b661eca"><p class="cl-1b661218"><span class="cl-1b64f2c0">geo</span></p></td><td class="cl-1b661ecb"><p class="cl-1b661218"><span class="cl-1b64f2c0">BE10</span></p></td><td class="cl-1b661ecb"><p class="cl-1b661218"><span class="cl-1b64f2c0">Région de Bruxelles-Capitale/Brussels Hoofdstedelijk Gewest</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1b661eca"><p class="cl-1b661218"><span class="cl-1b64f2c0">geo</span></p></td><td class="cl-1b661ecb"><p class="cl-1b661218"><span class="cl-1b64f2c0">BE100</span></p></td><td class="cl-1b661ecb"><p class="cl-1b661218"><span class="cl-1b64f2c0">Arr. de Bruxelles-Capitale/Arr. Brussel-Hoofdstad</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1b661eca"><p class="cl-1b661218"><span class="cl-1b64f2c0">geo</span></p></td><td class="cl-1b661ecb"><p class="cl-1b661218"><span class="cl-1b64f2c0">BE2</span></p></td><td class="cl-1b661ecb"><p class="cl-1b661218"><span class="cl-1b64f2c0">Vlaams Gewest</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1b661eca"><p class="cl-1b661218"><span class="cl-1b64f2c0">geo</span></p></td><td class="cl-1b661ecb"><p class="cl-1b661218"><span class="cl-1b64f2c0">BE21</span></p></td><td class="cl-1b661ecb"><p class="cl-1b661218"><span class="cl-1b64f2c0">Prov. Antwerpen</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1b661eca"><p class="cl-1b661218"><span class="cl-1b64f2c0">geo</span></p></td><td class="cl-1b661ecb"><p class="cl-1b661218"><span class="cl-1b64f2c0">BE211</span></p></td><td class="cl-1b661ecb"><p class="cl-1b661218"><span class="cl-1b64f2c0">Arr. Antwerpen</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1b661eca"><p class="cl-1b661218"><span class="cl-1b64f2c0">geo</span></p></td><td class="cl-1b661ecb"><p class="cl-1b661218"><span class="cl-1b64f2c0">BE212</span></p></td><td class="cl-1b661ecb"><p class="cl-1b661218"><span class="cl-1b64f2c0">Arr. Mechelen</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1b661ecc"><p class="cl-1b661218"><span class="cl-1b64f2c0">geo</span></p></td><td class="cl-1b661ecd"><p class="cl-1b661218"><span class="cl-1b64f2c0">BE213</span></p></td><td class="cl-1b661ecd"><p class="cl-1b661218"><span class="cl-1b64f2c0">Arr. Turnhout</span></p></td></tr></tbody></table></div>
+</div>
+</div>
+<div class="cell">
+<div id="lst-nama" class="r cell-code listing quarto-float quarto-figure quarto-figure-left anchored">
+<figure class="quarto-float quarto-float-lst figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-lst" id="lst-nama-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Listing&nbsp;1: Henter GDP data på NUTS3 nivå.
+</figcaption>
+<div aria-describedby="lst-nama-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Gross domestic product (GDP) at current market prices by NUTS 3 regions</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co"># id: nama_10r_3gdp</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>gdp <span class="ot">&lt;-</span> <span class="fu">get_eurostat_data</span>(</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">id =</span> <span class="st">"nama_10r_3gdp"</span>,</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">filters =</span> <span class="fu">list</span>(</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    <span class="co"># neste linje viser hvordan vi kunne ha hentet ut data</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    <span class="co"># for spesifiserte land</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    <span class="co"># geo = c("AT", "DE", "DK", "FR"),</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">nuts_level =</span> <span class="st">"3"</span>,</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">unit =</span> <span class="st">"MIO_PPS_EU27_2020"</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">exact_match =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">date_filter =</span> <span class="dv">2000</span><span class="sc">:</span><span class="dv">2024</span>,</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">gdp_n3 =</span> <span class="dv">1000000</span> <span class="sc">*</span> values</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span><span class="fu">c</span>(unit, values)) <span class="sc">|&gt;</span></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Vil bare ha NUTS 3 nivå (5 karakterer).</span></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Vil aggregere selv til NUTS2, NUTS1 og NUTSc</span></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">str_length</span>(geo) <span class="sc">==</span> <span class="dv">5</span>) <span class="sc">|&gt;</span></span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as_tibble</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</figure>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(gdp)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 32189     3</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>gdp</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 32,189 × 3
+   geo   time     gdp_n3
+   &lt;chr&gt; &lt;chr&gt;     &lt;dbl&gt;
+ 1 AL011 2008  567390000
+ 2 AL011 2009  596460000
+ 3 AL011 2010  673060000
+ 4 AL011 2011  635330000
+ 5 AL011 2012  713430000
+ 6 AL011 2013  698170000
+ 7 AL011 2014  739540000
+ 8 AL011 2015  794580000
+ 9 AL011 2016  810680000
+10 AL011 2017  815400000
+# ℹ 32,179 more rows</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>gdp <span class="ot">&lt;-</span> gdp <span class="sc">|&gt;</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">str_detect</span>(geo, <span class="st">"ZZZ$"</span>))</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(gdp)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 31806     3</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>gdp_ie <span class="ot">&lt;-</span> gdp <span class="sc">|&gt;</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">str_starts</span>(geo, <span class="st">"IE"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">time =</span> <span class="fu">as.integer</span>(time)) <span class="sc">|&gt;</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(geo) <span class="sc">|&gt;</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">complete</span>(<span class="at">time =</span> <span class="dv">2000</span><span class="sc">:</span><span class="dv">2023</span>) <span class="sc">|&gt;</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(time) <span class="sc">|&gt;</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">gdp_n3 =</span> zoo<span class="sc">::</span><span class="fu">na.approx</span>(</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>      gdp_n3, <span class="at">x =</span> time, <span class="at">na.rm =</span> <span class="cn">FALSE</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">|&gt;</span></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">time =</span> <span class="fu">as.character</span>(time))</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>gdp <span class="ot">&lt;-</span> gdp <span class="sc">|&gt;</span></span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">str_starts</span>(geo, <span class="st">"IE"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_rows</span>(gdp_ie) <span class="sc">|&gt;</span></span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(geo, time)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>gdp <span class="sc">|&gt;</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">str_starts</span>(geo, <span class="st">"IE"</span>),</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    time <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"2015"</span>, <span class="st">"2016"</span>, <span class="st">"2017"</span>)</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 24 × 3
+   geo   time       gdp_n3
+   &lt;chr&gt; &lt;chr&gt;       &lt;dbl&gt;
+ 1 IE041 2015   6753670000
+ 2 IE041 2016   7118060000
+ 3 IE041 2017   7673220000
+ 4 IE042 2015  13177560000
+ 5 IE042 2016  13108900000
+ 6 IE042 2017  13342030000
+ 7 IE051 2015  12951967500
+ 8 IE051 2016  14112815000
+ 9 IE051 2017  15273662500
+10 IE052 2015  10230320000
+# ℹ 14 more rows</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>land_mangler <span class="ot">&lt;-</span> gdp <span class="sc">|&gt;</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">nc =</span> <span class="fu">str_sub</span>(geo, <span class="dv">1</span>, <span class="dv">2</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(nc) <span class="sc">|&gt;</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">har_2024 =</span> <span class="fu">any</span>(time <span class="sc">==</span> <span class="st">"2024"</span> <span class="sc">&amp;</span> <span class="sc">!</span><span class="fu">is.na</span>(gdp_n3)),</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span>har_2024)</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(land_mangler, <span class="at">n =</span> <span class="dv">11</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 11 × 2
+   nc    har_2024
+   &lt;chr&gt; &lt;lgl&gt;   
+ 1 AL    FALSE   
+ 2 AT    FALSE   
+ 3 CH    FALSE   
+ 4 DE    FALSE   
+ 5 EL    FALSE   
+ 6 ES    FALSE   
+ 7 IT    FALSE   
+ 8 LV    FALSE   
+ 9 NO    FALSE   
+10 PL    FALSE   
+11 RS    FALSE   </code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>gdp_2024 <span class="ot">&lt;-</span> gdp <span class="sc">|&gt;</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">str_sub</span>(geo, <span class="dv">1</span>, <span class="dv">2</span>) <span class="sc">%in%</span> land_mangler<span class="sc">$</span>nc) <span class="sc">|&gt;</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(gdp_n3), time <span class="sc">!=</span> <span class="st">"2024"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(geo) <span class="sc">|&gt;</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(time) <span class="sc">|&gt;</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_tail</span>(<span class="at">n =</span> <span class="dv">2</span>) <span class="sc">|&gt;</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">n</span>() <span class="sc">==</span> <span class="dv">2</span>) <span class="sc">|&gt;</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">gdp_n3 =</span> <span class="fu">last</span>(gdp_n3) <span class="sc">+</span></span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>      (<span class="dv">2024</span> <span class="sc">-</span> <span class="fu">as.integer</span>(<span class="fu">last</span>(time))) <span class="sc">*</span></span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>      (<span class="fu">last</span>(gdp_n3) <span class="sc">-</span> <span class="fu">first</span>(gdp_n3)) <span class="sc">/</span></span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>      (<span class="fu">as.integer</span>(<span class="fu">last</span>(time)) <span class="sc">-</span> <span class="fu">as.integer</span>(<span class="fu">first</span>(time))),</span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">time =</span> <span class="st">"2024"</span>,</span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-17"><a href="#cb20-17" aria-hidden="true" tabindex="-1"></a>gdp <span class="ot">&lt;-</span> gdp <span class="sc">|&gt;</span></span>
+<span id="cb20-18"><a href="#cb20-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">anti_join</span>(gdp_2024, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"geo"</span>, <span class="st">"time"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb20-19"><a href="#cb20-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_rows</span>(gdp_2024) <span class="sc">|&gt;</span></span>
+<span id="cb20-20"><a href="#cb20-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(geo, time)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>For å estimere manglende BNP-verdier for 2024 har vi benyttet lineær ekstrapolering basert på de to siste tilgjengelige observasjonene for hver NUTS3-region. Vi antar at den årlige absolutte endringen i BNP fortsetter frem til 2024. En svakhet ved metoden er at den ikke tar hensyn til eventuelle økonomiske endringer i perioden.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>gdp <span class="sc">|&gt;</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">n0 =</span> <span class="fu">str_sub</span>(geo, <span class="dv">1</span>, <span class="dv">2</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(n0, geo) <span class="sc">|&gt;</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(n0) <span class="sc">|&gt;</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">min =</span> <span class="fu">min</span>(n),</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">maks =</span> <span class="fu">max</span>(n),</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">diff =</span> maks <span class="sc">-</span> min</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="at">n =</span> <span class="dv">34</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 34 × 4
+   n0      min  maks  diff
+   &lt;chr&gt; &lt;int&gt; &lt;int&gt; &lt;int&gt;
+ 1 AL       17    17     0
+ 2 AT       25    25     0
+ 3 BE       22    22     0
+ 4 BG       25    25     0
+ 5 CH       16    16     0
+ 6 CY       25    25     0
+ 7 CZ       25    25     0
+ 8 DE       25    25     0
+ 9 DK       25    25     0
+10 EE       25    25     0
+11 EL       25    25     0
+12 ES       25    25     0
+13 FI       25    25     0
+14 FR       25    25     0
+15 HR       25    25     0
+16 HU       25    25     0
+17 IE       25    25     0
+18 IT       25    25     0
+19 LT       25    25     0
+20 LU       25    25     0
+21 LV       25    25     0
+22 ME       19    19     0
+23 MK       25    25     0
+24 MT       25    25     0
+25 NL       25    25     0
+26 NO       15    15     0
+27 PL       25    25     0
+28 PT       25    25     0
+29 RO       25    25     0
+30 RS       25    25     0
+31 SE       25    25     0
+32 SI       25    25     0
+33 SK       25    25     0
+34 TR       25    25     0</code></pre>
+</div>
+</div>
 </section>
 <section id="population-demo_r_pjanaggr3" class="level1">
 <h1>4 Population demo_r_pjanaggr3</h1>
 <section id="oppgave" class="level2">
 <h2 class="anchored" data-anchor-id="oppgave">4.1 Oppgave</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>pop_tabs <span class="ot">&lt;-</span> toc_txt <span class="sc">|&gt;</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">str_detect</span>(title, <span class="st">"[Pp]opulation"</span>) <span class="sc">&amp;</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">str_detect</span>(title, <span class="st">"[Nn][Uu][Tt][Ss]</span><span class="sc">\\</span><span class="st">s*3"</span>)</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(title, code)</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>pop_tabs <span class="sc">|&gt;</span></span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">flextable</span>() <span class="sc">|&gt;</span></span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">width</span>(<span class="at">j =</span> <span class="dv">1</span>, <span class="at">width =</span> <span class="fl">3.5</span>) <span class="sc">|&gt;</span></span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">width</span>(<span class="at">j =</span> <span class="dv">2</span>, <span class="at">width =</span> <span class="fl">1.5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="tabwid"><style>.cl-1e5b56d6{}.cl-1e587664{font-family:'Helvetica';font-size:11pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-1e59bf74{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:5pt;padding-top:5pt;padding-left:5pt;padding-right:5pt;line-height: 1;background-color:transparent;}.cl-1e59cc6c{width:3.5in;background-color:transparent;vertical-align: middle;border-bottom: 1.5pt solid rgba(102, 102, 102, 1.00);border-top: 1.5pt solid rgba(102, 102, 102, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-1e59cc6d{width:1.5in;background-color:transparent;vertical-align: middle;border-bottom: 1.5pt solid rgba(102, 102, 102, 1.00);border-top: 1.5pt solid rgba(102, 102, 102, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-1e59cc76{width:3.5in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-1e59cc77{width:1.5in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-1e59cc78{width:3.5in;background-color:transparent;vertical-align: middle;border-bottom: 1.5pt solid rgba(102, 102, 102, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-1e59cc80{width:1.5in;background-color:transparent;vertical-align: middle;border-bottom: 1.5pt solid rgba(102, 102, 102, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style><table data-quarto-disable-processing="true" class="cl-1e5b56d6"><thead><tr style="overflow-wrap:break-word;"><th class="cl-1e59cc6c"><p class="cl-1e59bf74"><span class="cl-1e587664">title</span></p></th><th class="cl-1e59cc6d"><p class="cl-1e59bf74"><span class="cl-1e587664">code</span></p></th></tr></thead><tbody><tr style="overflow-wrap:break-word;"><td class="cl-1e59cc76"><p class="cl-1e59bf74"><span class="cl-1e587664">Population density by NUTS 3 region</span></p></td><td class="cl-1e59cc77"><p class="cl-1e59bf74"><span class="cl-1e587664">demo_r_d3dens</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1e59cc76"><p class="cl-1e59bf74"><span class="cl-1e587664">Population on 1 January by age group, sex and NUTS 3 region</span></p></td><td class="cl-1e59cc77"><p class="cl-1e59bf74"><span class="cl-1e587664">demo_r_pjangrp3</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1e59cc76"><p class="cl-1e59bf74"><span class="cl-1e587664">Population on 1 January by broad age group, sex and NUTS 3 region</span></p></td><td class="cl-1e59cc77"><p class="cl-1e59bf74"><span class="cl-1e587664">demo_r_pjanaggr3</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1e59cc76"><p class="cl-1e59bf74"><span class="cl-1e587664">Population structure indicators by NUTS 3 region</span></p></td><td class="cl-1e59cc77"><p class="cl-1e59bf74"><span class="cl-1e587664">demo_r_pjanind3</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1e59cc76"><p class="cl-1e59bf74"><span class="cl-1e587664">Population change - Demographic balance and crude rates at regional level (NUTS 3)&nbsp;</span></p></td><td class="cl-1e59cc77"><p class="cl-1e59bf74"><span class="cl-1e587664">demo_r_gind3</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1e59cc76"><p class="cl-1e59bf74"><span class="cl-1e587664">Population by single year of age and NUTS 3 region</span></p></td><td class="cl-1e59cc77"><p class="cl-1e59bf74"><span class="cl-1e587664">cens_11ag_r3</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1e59cc76"><p class="cl-1e59bf74"><span class="cl-1e587664">Population by marital status and NUTS 3 region</span></p></td><td class="cl-1e59cc77"><p class="cl-1e59bf74"><span class="cl-1e587664">cens_11ms_r3</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1e59cc76"><p class="cl-1e59bf74"><span class="cl-1e587664">Population by family status and NUTS 3 region</span></p></td><td class="cl-1e59cc77"><p class="cl-1e59bf74"><span class="cl-1e587664">cens_11fs_r3</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1e59cc76"><p class="cl-1e59bf74"><span class="cl-1e587664">Population by sex, citizenship and NUTS 3 region</span></p></td><td class="cl-1e59cc77"><p class="cl-1e59bf74"><span class="cl-1e587664">cens_01rsctz</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1e59cc76"><p class="cl-1e59bf74"><span class="cl-1e587664">Population by sex, age group, current activity status and NUTS 3 region</span></p></td><td class="cl-1e59cc77"><p class="cl-1e59bf74"><span class="cl-1e587664">cens_01rapop</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1e59cc76"><p class="cl-1e59bf74"><span class="cl-1e587664">Total and active population by sex, age, employment status, residence one year prior to the census and NUTS 3 region</span></p></td><td class="cl-1e59cc77"><p class="cl-1e59bf74"><span class="cl-1e587664">cens_01ramigr</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1e59cc76"><p class="cl-1e59bf74"><span class="cl-1e587664">Population by sex, age group, educational attainment level, current activity status and NUTS 3 region</span></p></td><td class="cl-1e59cc77"><p class="cl-1e59bf74"><span class="cl-1e587664">cens_01rews</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1e59cc76"><p class="cl-1e59bf74"><span class="cl-1e587664">Population by sex, age group, household status and NUTS 3 region</span></p></td><td class="cl-1e59cc77"><p class="cl-1e59bf74"><span class="cl-1e587664">cens_01rhtype</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1e59cc76"><p class="cl-1e59bf74"><span class="cl-1e587664">Population by sex, age group, size of household and NUTS 3 region</span></p></td><td class="cl-1e59cc77"><p class="cl-1e59bf74"><span class="cl-1e587664">cens_01rhsize</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1e59cc76"><p class="cl-1e59bf74"><span class="cl-1e587664">Average annual population to calculate regional GDP data (thousand persons) by NUTS 3 region</span></p></td><td class="cl-1e59cc77"><p class="cl-1e59bf74"><span class="cl-1e587664">nama_10r_3popgdp</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1e59cc76"><p class="cl-1e59bf74"><span class="cl-1e587664">Population by country of citizenship, age groups and NUTS 3 region</span></p></td><td class="cl-1e59cc77"><p class="cl-1e59bf74"><span class="cl-1e587664">cens_21ctz_r3</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1e59cc76"><p class="cl-1e59bf74"><span class="cl-1e587664">Population by country of citizenship, age groups, family status and NUTS 3 region</span></p></td><td class="cl-1e59cc77"><p class="cl-1e59bf74"><span class="cl-1e587664">cens_21ctzf_r3</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1e59cc76"><p class="cl-1e59bf74"><span class="cl-1e587664">Population by country of citizenship, age groups, type of housing arrangements and NUTS 3 region</span></p></td><td class="cl-1e59cc77"><p class="cl-1e59bf74"><span class="cl-1e587664">cens_21ctzha_r3</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1e59cc76"><p class="cl-1e59bf74"><span class="cl-1e587664">Population by country of birth, age groups and NUTS 3 region</span></p></td><td class="cl-1e59cc77"><p class="cl-1e59bf74"><span class="cl-1e587664">cens_21cob_r3</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1e59cc76"><p class="cl-1e59bf74"><span class="cl-1e587664">Population by country of birth, age groups, household status and NUTS 3 region</span></p></td><td class="cl-1e59cc77"><p class="cl-1e59bf74"><span class="cl-1e587664">cens_21cobhs_r3</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1e59cc76"><p class="cl-1e59bf74"><span class="cl-1e587664">Population by country of birth, age groups, type of housing arrangements and NUTS 3 region</span></p></td><td class="cl-1e59cc77"><p class="cl-1e59bf74"><span class="cl-1e587664">cens_21cobha_r3</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1e59cc76"><p class="cl-1e59bf74"><span class="cl-1e587664">Population by marital status, broad age groups and NUTS 3 region</span></p></td><td class="cl-1e59cc77"><p class="cl-1e59bf74"><span class="cl-1e587664">cens_21m_r3</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1e59cc76"><p class="cl-1e59bf74"><span class="cl-1e587664">Population by family status, broad age groups and NUTS 3 region</span></p></td><td class="cl-1e59cc77"><p class="cl-1e59bf74"><span class="cl-1e587664">cens_21f_r3</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1e59cc76"><p class="cl-1e59bf74"><span class="cl-1e587664">Population by size of the locality, age groups and NUTS 3 region</span></p></td><td class="cl-1e59cc77"><p class="cl-1e59bf74"><span class="cl-1e587664">cens_21l_r3</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1e59cc76"><p class="cl-1e59bf74"><span class="cl-1e587664">Population by size of the locality, housing arrangements and NUTS 3 region</span></p></td><td class="cl-1e59cc77"><p class="cl-1e59bf74"><span class="cl-1e587664">cens_21lha_r3</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1e59cc76"><p class="cl-1e59bf74"><span class="cl-1e587664">Population by year of arrival in the country since 2010, age groups, groups of country of birth and NUTS 3 region</span></p></td><td class="cl-1e59cc77"><p class="cl-1e59bf74"><span class="cl-1e587664">cens_21argc_r3</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1e59cc76"><p class="cl-1e59bf74"><span class="cl-1e587664">Population by year of arrival in the country, age groups, family status and NUTS 3 region</span></p></td><td class="cl-1e59cc77"><p class="cl-1e59bf74"><span class="cl-1e587664">cens_21arf_r3</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1e59cc76"><p class="cl-1e59bf74"><span class="cl-1e587664">Population with Ukrainian citizenship by 5-year age group and NUTS 3 region</span></p></td><td class="cl-1e59cc77"><p class="cl-1e59bf74"><span class="cl-1e587664">cens_21ua_a5r3</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1e59cc76"><p class="cl-1e59bf74"><span class="cl-1e587664">Population with Ukrainian citizenship by age and NUTS 3 region</span></p></td><td class="cl-1e59cc77"><p class="cl-1e59bf74"><span class="cl-1e587664">cens_21ua_ar3</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1e59cc76"><p class="cl-1e59bf74"><span class="cl-1e587664">Population with Ukrainian citizenship by 5-year age group, marital status and NUTS 3 region</span></p></td><td class="cl-1e59cc77"><p class="cl-1e59bf74"><span class="cl-1e587664">cens_21ua_msr3</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1e59cc76"><p class="cl-1e59bf74"><span class="cl-1e587664">Population on 1st January by age group, sex, type of projection and NUTS 3 region</span></p></td><td class="cl-1e59cc77"><p class="cl-1e59bf74"><span class="cl-1e587664">proj_25rp5</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1e59cc76"><p class="cl-1e59bf74"><span class="cl-1e587664">Population structure indicators by type of projection and NUTS3 region</span></p></td><td class="cl-1e59cc77"><p class="cl-1e59bf74"><span class="cl-1e587664">proj_25rpind</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1e59cc76"><p class="cl-1e59bf74"><span class="cl-1e587664">Population on 1st January by age, sex, type of projection and NUTS 3 region</span></p></td><td class="cl-1e59cc77"><p class="cl-1e59bf74"><span class="cl-1e587664">proj_19rp3</span></p></td></tr><tr style="overflow-wrap:break-word;"><td class="cl-1e59cc78"><p class="cl-1e59bf74"><span class="cl-1e587664">Share of population reached by public transport vs private car in a given time period by NUTS 3 region - statistics under development</span></p></td><td class="cl-1e59cc80"><p class="cl-1e59bf74"><span class="cl-1e587664">tran_r_ptpop</span></p></td></tr></tbody></table></div>
+</div>
+</div>
 </section>
 <section id="oppgave-1" class="level2">
 <h2 class="anchored" data-anchor-id="oppgave-1">4.2 Oppgave</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>toc_txt <span class="ot">&lt;-</span> <span class="fu">get_eurostat_toc</span>(<span class="at">mode =</span> <span class="st">"txt"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>toc_txt <span class="sc">|&gt;</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">str_detect</span>(title, <span class="st">"[Pp]opulation"</span>) <span class="sc">&amp;</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>         <span class="fu">str_detect</span>(title, <span class="st">"[Nn][Uu][Tt][Ss]</span><span class="sc">\\</span><span class="st">s*3"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(title, code)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                                                                                                                                    title
+                                                                                                                                   &lt;char&gt;
+ 1:                                                                                                   Population density by NUTS 3 region
+ 2:                                                                           Population on 1 January by age group, sex and NUTS 3 region
+ 3:                                                                     Population on 1 January by broad age group, sex and NUTS 3 region
+ 4:                                                                                      Population structure indicators by NUTS 3 region
+ 5:                                                   Population change - Demographic balance and crude rates at regional level (NUTS 3)&nbsp;
+ 6:                                                                                    Population by single year of age and NUTS 3 region
+ 7:                                                                                        Population by marital status and NUTS 3 region
+ 8:                                                                                         Population by family status and NUTS 3 region
+ 9:                                                                                      Population by sex, citizenship and NUTS 3 region
+10:                                                               Population by sex, age group, current activity status and NUTS 3 region
+11:                  Total and active population by sex, age, employment status, residence one year prior to the census and NUTS 3 region
+12:                                 Population by sex, age group, educational attainment level, current activity status and NUTS 3 region
+13:                                                                      Population by sex, age group, household status and NUTS 3 region
+14:                                                                     Population by sex, age group, size of household and NUTS 3 region
+15:                                          Average annual population to calculate regional GDP data (thousand persons) by NUTS 3 region
+16:                                                                    Population by country of citizenship, age groups and NUTS 3 region
+17:                                                     Population by country of citizenship, age groups, family status and NUTS 3 region
+18:                                      Population by country of citizenship, age groups, type of housing arrangements and NUTS 3 region
+19:                                                                          Population by country of birth, age groups and NUTS 3 region
+20:                                                        Population by country of birth, age groups, household status and NUTS 3 region
+21:                                            Population by country of birth, age groups, type of housing arrangements and NUTS 3 region
+22:                                                                      Population by marital status, broad age groups and NUTS 3 region
+23:                                                                       Population by family status, broad age groups and NUTS 3 region
+24:                                                                      Population by size of the locality, age groups and NUTS 3 region
+25:                                                            Population by size of the locality, housing arrangements and NUTS 3 region
+26:                     Population by year of arrival in the country since 2010, age groups, groups of country of birth and NUTS 3 region
+27:                                             Population by year of arrival in the country, age groups, family status and NUTS 3 region
+28:                                                           Population with Ukrainian citizenship by 5-year age group and NUTS 3 region
+29:                                                                        Population with Ukrainian citizenship by age and NUTS 3 region
+30:                                           Population with Ukrainian citizenship by 5-year age group, marital status and NUTS 3 region
+31:                                                     Population on 1st January by age group, sex, type of projection and NUTS 3 region
+32:                                                                Population structure indicators by type of projection and NUTS3 region
+33:                                                           Population on 1st January by age, sex, type of projection and NUTS 3 region
+34: Share of population reached by public transport vs private car in a given time period by NUTS 3 region - statistics under development
+                                                                                                                                    title
+                                                                                                                                   &lt;char&gt;
+                code
+              &lt;char&gt;
+ 1:    demo_r_d3dens
+ 2:  demo_r_pjangrp3
+ 3: demo_r_pjanaggr3
+ 4:  demo_r_pjanind3
+ 5:     demo_r_gind3
+ 6:     cens_11ag_r3
+ 7:     cens_11ms_r3
+ 8:     cens_11fs_r3
+ 9:     cens_01rsctz
+10:     cens_01rapop
+11:    cens_01ramigr
+12:      cens_01rews
+13:    cens_01rhtype
+14:    cens_01rhsize
+15: nama_10r_3popgdp
+16:    cens_21ctz_r3
+17:   cens_21ctzf_r3
+18:  cens_21ctzha_r3
+19:    cens_21cob_r3
+20:  cens_21cobhs_r3
+21:  cens_21cobha_r3
+22:      cens_21m_r3
+23:      cens_21f_r3
+24:      cens_21l_r3
+25:    cens_21lha_r3
+26:   cens_21argc_r3
+27:    cens_21arf_r3
+28:   cens_21ua_a5r3
+29:    cens_21ua_ar3
+30:   cens_21ua_msr3
+31:       proj_25rp5
+32:     proj_25rpind
+33:       proj_19rp3
+34:     tran_r_ptpop
+                code
+              &lt;char&gt;</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>dsd_pop <span class="ot">&lt;-</span> <span class="fu">get_eurostat_dsd</span>(<span class="st">"nama_10r_3popgdp"</span>)</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(dsd_pop, <span class="dv">11</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>    concept      code
+     &lt;char&gt;    &lt;char&gt;
+ 1:    freq         A
+ 2:    unit       THS
+ 3:     geo EU27_2020
+ 4:     geo        BE
+ 5:     geo       BE1
+ 6:     geo      BE10
+ 7:     geo     BE100
+ 8:     geo       BE2
+ 9:     geo      BE21
+10:     geo     BE211
+11:     geo     BE212
+                                                           name
+                                                         &lt;char&gt;
+ 1:                                                      Annual
+ 2:                                                    Thousand
+ 3:                   European Union - 27 countries (from 2020)
+ 4:                                                     Belgium
+ 5: Région de Bruxelles-Capitale/Brussels Hoofdstedelijk Gewest
+ 6: Région de Bruxelles-Capitale/Brussels Hoofdstedelijk Gewest
+ 7:           Arr. de Bruxelles-Capitale/Arr. Brussel-Hoofdstad
+ 8:                                               Vlaams Gewest
+ 9:                                             Prov. Antwerpen
+10:                                              Arr. Antwerpen
+11:                                               Arr. Mechelen</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>pop <span class="ot">&lt;-</span> <span class="fu">get_eurostat_data</span>(</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">id =</span> <span class="st">"nama_10r_3popgdp"</span>,</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">filters =</span> <span class="fu">list</span>(<span class="at">nuts_level =</span> <span class="st">"3"</span>, <span class="at">unit =</span> <span class="st">"THS"</span>),</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">exact_match =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">date_filter =</span> <span class="dv">2000</span><span class="sc">:</span><span class="dv">2024</span>,</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span></span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as_tibble</span>() <span class="sc">|&gt;</span></span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">str_length</span>(geo) <span class="sc">==</span> <span class="dv">5</span>) <span class="sc">|&gt;</span></span>
+<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">time =</span> <span class="fu">as.integer</span>(<span class="fu">as.character</span>(time)),</span>
+<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">pop_n3 =</span> <span class="dv">1000</span> <span class="sc">*</span> values         </span>
+<span id="cb29-14"><a href="#cb29-14" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb29-15"><a href="#cb29-15" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb29-16"><a href="#cb29-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(geo, time, pop_n3) <span class="sc">|&gt;</span></span>
+<span id="cb29-17"><a href="#cb29-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">complete</span>(geo, <span class="at">time =</span> <span class="dv">2000</span><span class="sc">:</span><span class="dv">2024</span>)  </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>pop <span class="ot">&lt;-</span> pop <span class="sc">|&gt;</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(geo) <span class="sc">|&gt;</span></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">pop_n3 =</span> <span class="fu">if_else</span>(</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>      time <span class="sc">==</span> <span class="dv">2024</span> <span class="sc">&amp;</span> <span class="fu">is.na</span>(pop_n3),</span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>      pop_n3[time <span class="sc">==</span> <span class="dv">2023</span>] <span class="sc">*</span> (pop_n3[time <span class="sc">==</span> <span class="dv">2023</span>] <span class="sc">/</span> pop_n3[time <span class="sc">==</span> <span class="dv">2020</span>])<span class="sc">^</span>(<span class="dv">1</span><span class="sc">/</span><span class="dv">3</span>),</span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>      pop_n3</span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(pop)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 32725     3</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>pop</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 32,725 × 3
+   geo    time pop_n3
+   &lt;chr&gt; &lt;int&gt;  &lt;dbl&gt;
+ 1 AL011  2000     NA
+ 2 AL011  2001 187010
+ 3 AL011  2002 182380
+ 4 AL011  2003 178710
+ 5 AL011  2004 174710
+ 6 AL011  2005 170370
+ 7 AL011  2006 165610
+ 8 AL011  2007 160540
+ 9 AL011  2008 155390
+10 AL011  2009 150430
+# ℹ 32,715 more rows</code></pre>
+</div>
+</div>
 </section>
 <section id="oppgave-2" class="level2">
 <h2 class="anchored" data-anchor-id="oppgave-2">4.3 Oppgave</h2>

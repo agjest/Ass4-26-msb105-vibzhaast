@@ -290,6 +290,7 @@ pop
 Noen regioner mangler folketall for 2024. For disse har vi tatt folketallet i 2023 og fremskrevet det 1 år med regionens gjennomsnittlige årlige endring fra 2020 til 2023. Vi forutsetter dermed at utviklingen forsetter ca. som de siste 3 årene. Det er rimelig fordi befolkningen vanlighvis endrer seg sakte, men estimatet fanger ikke opp plutselige endrigner som for eksempel stor inn- eller utvandring.
 
 ## 4.3 Oppgave
+
 ```{r}
 gdp <- gdp |> mutate(time = as.integer(as.character(time)))
 pop <- pop |> mutate(time = as.integer(as.character(time)))
@@ -353,16 +354,97 @@ eu_data |>
 rm(list = setdiff(ls(), c("eu_data")))
 ```
 
-
 ## 4.4 Oppgave
+
+```{r}
+eu_data <- eu_data |>
+  rename(n3 = geo) |>
+  mutate(
+    n2 = str_sub(n3, 1, 4),
+    n1 = str_sub(n3, 1, 3),
+    nc = str_sub(n3, 1, 2)
+  )
+
+head(eu_data)
+```
 
 ## 4.5 Oppgave
 
+```{r}
+eu_data |>
+  filter(pop_n3 == 0)
+
+
+eu_data <- eu_data |>
+  mutate(
+    pop_n3 = na_if(pop_n3, 0),
+    gdp_pc_n3 = gdp_n3 / pop_n3
+  )
+```
+
+Her undersøkte vi om noen NUTS3-soner har pop_n3 lik 0. Fant ingen derfor var det ikke nødvendig å endre noen til NA.
+
 ## 4.6 Oppgave
+
+```{r}
+eu_data |>
+  distinct(nc, n3) |>          
+  count(nc, name = "Antall") |>    
+  flextable()
+```
 
 ## 4.7 Oppgave
 
+```{r}
+eu_data |>
+  select(gdp_pc_n3) |>
+  summary()
+```
+
+Største verdi er 201.006 og miste verdi er 2.196. Vi har 648 med NA.
+
 ## 4.8 Oppgave
+```{r}
+eu_data <- eu_data |>
+  mutate(nc_name = case_when(
+    nc == "AL" ~ "Albania",
+    nc == "AT" ~ "Østerrike",
+    nc == "BE" ~ "Belgia",
+    nc == "BG" ~ "Bulgaria",
+    nc == "CY" ~ "Kypros",
+    nc == "CZ" ~ "Tsjekkia",
+    nc == "DE" ~ "Tyskland",
+    nc == "DK" ~ "Danmark",
+    nc == "EE" ~ "Estland",
+    nc == "EL" ~ "Hellas",
+    nc == "ES" ~ "Spania",
+    nc == "FI" ~ "Finland",
+    nc == "FR" ~ "Frankrike",
+    nc == "HR" ~ "Kroatia",
+    nc == "HU" ~ "Ungarn",
+    nc == "IE" ~ "Irland",
+    nc == "IT" ~ "Italia",
+    nc == "LT" ~ "Litauen",
+    nc == "LU" ~ "Luxemburg",
+    nc == "LV" ~ "Latvia",
+    nc == "MK" ~ "Nord-Makedonia",
+    nc == "MT" ~ "Malta",
+    nc == "PL" ~ "Polen",
+    nc == "RO" ~ "Romania",
+    nc == "RS" ~ "Serbia",
+    nc == "SE" ~ "Sverige",
+    nc == "SI" ~ "Slovenia",
+    nc == "SK" ~ "Slovakia",
+    nc == "TR" ~ "Tyrkia"
+  ))
+```
+
+```{r}
+eu_data |> 
+  select(nc_name, nc) |> 
+  distinct() |> 
+  print(n = 30)
+```
 
 # 5 Beregning av Gini på NUTS2, NUTS1 og NUTSc nivå
 

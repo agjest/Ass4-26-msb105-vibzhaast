@@ -21,6 +21,7 @@ library(sandwich)
 # 1 Restatapi
 
 # 2 Toc. eurostat
+
 ```{r}
 # xml skal ha mer detaljert info
 # toc_xml <- get_eurostat_toc()
@@ -28,8 +29,8 @@ library(sandwich)
 toc_txt <- get_eurostat_toc(mode = "txt")
 ```
 
+# 3 GDP NUTS
 
-# 3 GDP NUTS 
 ```{r}
 gdp_tabs <- toc_txt |>
   # Regex AND external to regex
@@ -57,6 +58,7 @@ gdp_tabs |>
   width(1, width = 3.5) |>
   width(2, width = 1.5)
 ```
+
 ```{r}
 # description nama_10r_3gdp
 dsd_gdp <- get_eurostat_dsd("nama_10r_3gdp")
@@ -70,6 +72,7 @@ dsd_gdp |>
   width(j = 2, width = 2) |>
   width(j = 3, width = 2)
 ```
+
 ```{r}
 dsd_gdp |>
   filter(concept %in% c('geo')) |>
@@ -79,6 +82,7 @@ dsd_gdp |>
   width(j = 2, width = 2) |>
   width(j = 3, width = 2)
 ```
+
 ```{r}
 #| lst-label: lst-nama
 #| lst-cap: Henter GDP data på NUTS3 nivå.
@@ -204,10 +208,10 @@ gdp |>
   print(n = 34)
 ```
 
-
 # 4 Population demo_r_pjanaggr3
 
 ## 4.1 Oppgave
+
 ```{r}
 pop_tabs <- toc_txt |>
   filter(
@@ -223,10 +227,10 @@ pop_tabs |>
 ```
 
 ## 4.2 Oppgave
+
 ```{r}
 toc_txt <- get_eurostat_toc(mode = "txt")
 ```
-
 
 ```{r}
 toc_txt |>
@@ -234,6 +238,7 @@ toc_txt |>
          str_detect(title, "[Nn][Uu][Tt][Ss]\\s*3")) |>
   select(title, code)
 ```
+
 ```{r}
 dsd_pop <- get_eurostat_dsd("nama_10r_3popgdp")
 head(dsd_pop, 11)
@@ -282,6 +287,7 @@ dim(pop)
 pop
 ```
 
+Noen regioner mangler folketall for 2024. For disse har vi tatt folketallet i 2023 og fremskrevet det 1 år med regionens gjennomsnittlige årlige endring fra 2020 til 2023. Vi forutsetter dermed at utviklingen forsetter ca. som de siste 3 årene. Det er rimelig fordi befolkningen vanlighvis endrer seg sakte, men estimatet fanger ikke opp plutselige endrigner som for eksempel stor inn- eller utvandring.
 
 ## 4.3 Oppgave
 

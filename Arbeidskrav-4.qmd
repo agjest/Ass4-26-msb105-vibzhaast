@@ -451,14 +451,96 @@ eu_data |>
 ## 5.1 Gini-koeffisient for NUTS2
 
 ## 5.2 Oppgave
+```{r}
+gini_n2 <- eu_data |>
+  group_by(n2, time, n1, nc, nc_name) |> 
+  summarise(
+    gini_n2 = DescTools::Gini(gdp_pc_n3, weights = pop_n3, na.rm = TRUE),
+    pop_n2 = sum(pop_n3),
+    gdp_n2 = sum(gdp_n3),
+    gdp_pc_n2 =  gdp_n2 / pop_n2,
+    num_reg_n2 = n(),
+    .groups = "drop"
+  ) 
+```
+
 
 ## 5.3 Oppgave
+```{r}
+gini_n2 |>
+  select(gini_n2, num_reg_n2, pop_n2, gdp_n2, gdp_pc_n2) |>
+  summary()
+```
+```{r}
+gini_n2 |>
+  summarise(
+    min_gini = min(gini_n2, na.rm = TRUE),
+    maks_gini = max(gini_n2, na.rm = TRUE),
+    antall_na = sum(is.na(gini_n2)),
+    min_reg = min(num_reg_n2),
+    maks_reg = max(num_reg_n2)
+  )
+```
+Den minste verdien for gini_n2 er 0,00023 og den største er 0,481. Noen NUTS2-reginoer har altså nesten helt jevnt fordelt verdiskapning mellom NUTS3-regionene, mens andre har tydelig sentralisert verdiskapning 
+
+Vi har 1081 NA-verdier for gini_n2. De fleste kommer av at NUTS2-regionen bare har en NUTS3-region. Da blir Gini NaN, fordi koeffisienten ikke er definert for en region. Ellers kan det skyldes manglende data for gdp_pc_n3.
+
+Det minste antallet NUTS3-regioner i en NUTS2-region er 1, og det største er 23. 
 
 ## 5.4 Oppgave
+```{r}
+gini_lav <- gini_n2 |>
+  filter(gini_n2 < 0.001) |>
+  select(n2, time, nc_name, gini_n2, num_reg_n2) |>
+  arrange(n2, time)
+
+gini_lav |> print(n = 50)
+
+gini_lav |> count(num_reg_n2)
+```
+Det er fire observasjoner med Gini under 0,001: AT34 (Østerrike, 2022), DK02 (Danmark, 2019), ITF2 (Italia, 2005) og SK03 (Slovakia, 2004). Felles for alle er at NUTS2-regionen bare består av to NUTS3-regioner (num_reg_n2 =2), og at disse to hadde nesten lik BNP per innbygger det året. Da blir Gini nesten 0. Det betyr ikke at verdiskapningen er jevnt fordelt i en større regional sammenheng. Det viser at Gini er et svakt mål når det bare er to underregioner å sammenligne. Det er også bare enkeltår for hver region, så den lave verdien er mer tilfeldig enn et stabilt kjennetegn. 
 
 ## 5.5 Oppgave
+```{r}
+gini_n1 <- eu_data |>
+  group_by(n1, time, nc, nc_name) |>
+  summarise(
+    gini_n1 = DescTools::Gini(gdp_pc_n3, weights = pop_n3, na.rm = TRUE),
+    pop_n1 = sum(pop_n3),
+    gdp_n1 = sum(gdp_n3),
+    gdp_pc_n1 = gdp_n1 / pop_n1,
+    num_reg_n1 = n(),
+    .groups = "drop"
+  )
+
+gini_n1 |>
+  select(gini_n1, num_reg_n1, gdp_n1, pop_n1, gdp_pc_n1) |>
+  summary() |>
+  print(width = 76)
+```
 
 ## 5.6 Oppgave
+```{r}
+gini_nc <- eu_data |>
+  group_by(nc, time, nc_name) |>
+  summarise(
+    gini_nc = DescTools::Gini(gdp_pc_n3, weights = pop_n3, na.rm = TRUE),
+    pop_nc = sum(pop_n3),
+    gdp_nc = sum(gdp_n3),
+    gdp_pc_nc = gdp_nc / pop_nc,
+    num_reg_nc = n(),
+    .groups = "drop"
+  )
+
+gini_nc |>
+  select(gini_nc, num_reg_nc, gdp_nc, pop_nc, gdp_pc_nc) |>
+  summary() |>
+  print(width = 80)
+```
+Gini på landnivå varierer fra 0,111 til 0,399, med median 0,210 og gjennomsnitt 0,215. Halvparten av observasjonene ligger mellom 0,175 og 0,256. I land med lav Gini er verdiskapningen nokså jevnt fordelt mellom NUTS3-regionene. I land med høy Gini er den mer sentralisert til noen få regioner, ofte rundt hovedstaden. Vi har 71 NA, som kommer av land med bare en NUTS3-region, der Gini ikke er definert.
+
+Antall NUTS3-regioner per land varierer fra 1 til 400, med median 20. Land med en region får ingen Gini. Den store forkjellen betyr at Gini ikke er helt sammenlignbar mellom land. Land med mange små regioner vil vanligvis få høyere målt ulikhet enn land med få store regioner. 
+
 
 # 6 "Nestete" datastrukturer
 

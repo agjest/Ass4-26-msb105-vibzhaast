@@ -290,6 +290,69 @@ pop
 Noen regioner mangler folketall for 2024. For disse har vi tatt folketallet i 2023 og fremskrevet det 1 år med regionens gjennomsnittlige årlige endring fra 2020 til 2023. Vi forutsetter dermed at utviklingen forsetter ca. som de siste 3 årene. Det er rimelig fordi befolkningen vanlighvis endrer seg sakte, men estimatet fanger ikke opp plutselige endrigner som for eksempel stor inn- eller utvandring.
 
 ## 4.3 Oppgave
+```{r}
+gdp <- gdp |> mutate(time = as.integer(as.character(time)))
+pop <- pop |> mutate(time = as.integer(as.character(time)))
+
+gdp_pop <- gdp |>
+  left_join(pop, by = c("geo", "time"))
+```
+
+```{r}
+eu_data <- gdp_pop %>%
+  # Trenger ikke ZZ sonene som er en slag oppsamlingssone
+  # for ikke fordelte verdier
+  filter(!str_sub(geo, 3, 4) == "ZZ") |> 
+  # Drop the EFTA countries Switzerland and Norway
+  filter(!str_sub(geo, 1, 2) %in% c("CH", "NO")) |> 
+  # Drop the EU countries Netherlands and Portugal
+  filter(!str_sub(geo, 1, 2) %in% c("NL", "PT")) |> 
+  # Drop candidate country Monte Negro because of data
+  filter(!str_sub(geo, 1, 2) %in% c("ME")) |> 
+  # Drop a region of France in the Indian Ocean (Outre-mer); Mayotte
+  # because of missing data
+  filter(!geo == "FRY50") |> 
+  # note that a few countries will have missing data for
+  # some years at the start of the period
+  filter(time > 1999 & time < 2025)
+```
+
+```{r}
+eu_data <- eu_data |>
+  complete(geo, time = 2000:2024) |>
+  mutate(gdp_pc_n3 = gdp_n3 / pop_n3)
+
+dim(eu_data)
+```
+
+```{r}
+# Albania mangler folketall for 2023 og 2024: fremskriv fra 2022
+eu_data <- eu_data |>
+  group_by(geo) |>
+  mutate(
+    vekst = (pop_n3[time == 2022] / pop_n3[time == 2019])^(1/3),
+    pop_n3 = case_when(
+      str_starts(geo, "AL") & time == 2023 & is.na(pop_n3) ~ pop_n3[time == 2022] * vekst,
+      str_starts(geo, "AL") & time == 2024 & is.na(pop_n3) ~ pop_n3[time == 2022] * vekst^2,
+      .default = pop_n3
+    ),
+    gdp_pc_n3 = gdp_n3 / pop_n3
+  ) |>
+  ungroup() |>
+  select(-vekst)
+```
+
+```{r}
+eu_data |>
+  filter(is.na(gdp_pc_n3)) |>
+  dim()       
+```
+
+```{r}
+# don't run if you don't mean it.
+rm(list = setdiff(ls(), c("eu_data")))
+```
+
 
 ## 4.4 Oppgave
 

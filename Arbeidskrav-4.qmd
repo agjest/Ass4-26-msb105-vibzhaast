@@ -745,21 +745,177 @@ Irland har tre NUTS2-regioner: IE04, IE05 og IE06. Gini har økt kraftig i alle 
 
 ## 9.2 Oppgave
 
+```{r}
+gini_n2 |>
+  filter(nc_name == "Spania") |>
+  mutate(
+    time = as.numeric(as.character(time)),
+    n2 = factor(n2)
+  ) |>
+  ggplot(aes(x = time, y = gini_n2, 
+             group = n2, colour = n2)) +
+  geom_line(na.rm = TRUE, show.legend = TRUE) +
+  scale_colour_discrete(drop = FALSE) +
+  labs(x = "Year", y = "gini_n2") +
+  theme(legend.position = "bottom")
+```
+
+## 9.2 (i) – NUTS1-regionene i Spania
+
+```{r}
+gini_n1 |>
+  filter(nc_name == "Spania") |>
+  mutate(
+    time = as.numeric(as.character(time)),
+    n1 = factor(n1)
+  ) |>
+  ggplot(aes(x = time, y = gini_n1,
+             group = n1, colour = n1)) +
+  geom_line(na.rm = TRUE, show.legend = TRUE) +
+  scale_colour_discrete(drop = FALSE) +
+  labs(x = "Year", y = "gini_n1") +
+  theme(legend.position = "bottom")
+```
+
+## 9.2 (ii) – Hva karakteriserer regionene som har hatt økt utjevning?
+
+De fleste NUTS1-regionene i Spania har hatt en nedgang i Gini-koeffisienten fra 2000 til 2024. Nedgangen er særlig tydelig i ES1 og ES7, som ligger nordvest i Spania og på Kanariøyene. Dette tyder på at BNP per innbygger har blitt jevnere fordelt mellom underregionene. ES5, som ligger øst i Spania, har derimot hatt en økning i regional ulikhet. Det er ikke noe tydelig geografisk mønster blant regionene som har hatt økt utjevning.
+
 ## 9.3 Tyskland
 
 ## 9.4 Oppgave
 
+## 9.4 (i) – NUTS2-regionene i Tyskland
+
+```{r}
+eu_data_nested |>
+  filter(nc_name == "Tyskland") |>
+  select(NUTS2_data) |>
+  unnest(NUTS2_data) |>
+  mutate(time = as.numeric(as.character(time))) |>
+  filter(!is.na(gini_n2)) |>
+  ggplot(aes(x = time, y = gini_n2, group = n2)) +
+  geom_line() +
+  labs(x = "Year", y = "gini_n2")
+```
+
+## 9.4 (ii) – Hva viser plottet om utviklingen i Tyskland?
+
+Plottet viser at utviklingen i regional ulikhet varierer mellom NUTS2-regionene i Tyskland. De fleste regionene har hatt en relativt stabil eller svakt fallende Gini-koeffisient fra 2000 til 2024. Enkelte regioner har derimot hatt økende ulikhet. Én region skiller seg tydelig ut med en Gini-koeffisient på over 0,40 i 2024. Det er derfor ikke en entydig utvikling mot økt regional utjevning i Tyskland.
+
+## 9.4 (iii) – Hvor ligger regionene med størst regionale forskjeller?
+
+```{r}
+eu_data_nested |>
+  filter(nc_name == "Tyskland") |>
+  select(NUTS2_data) |>
+  unnest(NUTS2_data) |>
+  filter(time == 2024, !is.na(gini_n2)) |>
+  select(n2, gini_n2, num_reg_n2) |>
+  arrange(desc(gini_n2)) |>
+  head(5)
+```
+
+Regionen med størst regional ulikhet i 2024 er Braunschweig (DE91), som ligger i den nordlige delen av Tyskland, med en Gini-koeffisient på 0,426. Deretter følger Oberbayern (DE21) og Darmstadt (DE71), med Gini-koeffisienter på henholdsvis 0,313 og 0,307. Mittelfranken (DE25) og Rheinhessen-Pfalz (DEB3) ligger også relativt høyt. Fire av de fem regionene ligger i den sørlige eller sørvestlige delen av Tyskland. De største regionale forskjellene er dermed hovedsakelig i Sør-Tyskland, med Braunschweig som et tydelig unntak.
+
 ## 9.5 Oppgave
+
+```{r}
+eu_data_nested |>
+  filter(nc_name == "Tyskland") |>
+  select(NUTS1_data) |>
+  unnest(NUTS1_data) |>
+  mutate(time = as.numeric(as.character(time))) |>
+  ggplot(aes(x = time, y = gini_n1,
+             group = n1, colour = n1)) +
+  geom_line(na.rm = TRUE) +
+  scale_colour_discrete(drop = FALSE) +
+  labs(x = "Year", y = "gini_n1")
+```
+
+```{r}
+eu_data_nested |>
+  filter(nc_name == "Tyskland") |>
+  unnest(NUTS1_data) |>
+  filter(time == 2024) |>
+  select(n1, gini_n1, num_reg_n1) |>
+  arrange(desc(gini_n1)) |>
+  flextable() |>
+  line_spacing(space = 0.3) |>
+  colformat_double(j = "gini_n1", digits = 4) |>
+  autofit()
+```
+
+Når vi ser på NUTS1-regionene i Tyskland, finner vi et lignende mønster som for NUTS2-regionene. Hessen (DE7) og Bayern (DE2) har størst regional ulikhet i 2024, med Gini-koeffisienter på henholdsvis 0,2623 og 0,2542. Niedersachsen (DE9) har også relativt høy ulikhet. Grafen viser at flere av regionene har hatt en nedgang i Gini-koeffisienten siden 2000, noe som tyder på økt regional utjevning. Det er likevel fortsatt tydelige forskjeller mellom regionene.
 
 # 10 Frankrike
 
 ## 10.1 Oppgave
 
+```{r}
+eu_data_nested |>
+  filter(nc_name == "Frankrike") |>
+  select(NUTS1_data) |>
+  unnest(NUTS1_data) |>
+  mutate(time = as.numeric(as.character(time))) |>
+  ggplot(aes(x = time, y = gini_n1,
+             group = n1, colour = n1)) +
+  geom_line(na.rm = TRUE) +
+  scale_colour_discrete(drop = FALSE) +
+  labs(x = "Year", y = "gini_n1")
+```
+
 ## 10.2 Oppgave
+
+## 10.2 (i) – De seks regionene med høyest Gini
+
+```{r}
+eu_data_nested |>
+  filter(nc_name == "Frankrike") |>
+  unnest(NUTS1_data) |>
+  filter(time == 2024, !is.na(gini_n1)) |>
+  select(n1, gini_n1) |>
+  arrange(desc(gini_n1)) |>
+  head(6) |>
+  flextable() |>
+  colformat_double(j = "gini_n1", digits = 4) |>
+  autofit()
+```
+
+##10.2 (ii) – Hvilken sone har suverent høyest Gini-koeffisient, og hvor ligger den?
+
+Regionen FR1 (Île-de-France) har suverent høyest Gini-koeffisient i 2024 med en verdi på 0,3134. Regionen ligger i den nordlige delen av Frankrike og omfatter Paris og områdene rundt hovedstaden. Den høye Gini-koeffisienten viser at det er betydelig større forskjeller i BNP per innbygger mellom NUTS3-regionene her enn i de øvrige NUTS1-regionene i Frankrike.
 
 ## 10.3 Oppgave
 
+```{r}
+eu_data_nested |>
+  filter(nc_name == "Frankrike") |>
+  select(NUTS3_data) |>
+  unnest(NUTS3_data) |>
+  filter(n1 == "FR1") |>
+  mutate(time = as.numeric(as.character(time))) |>
+  ggplot(aes(x = time, y = gdp_pc_n3,
+             group = n3, colour = n3)) +
+  geom_line(na.rm = TRUE) +
+  labs(x = "Year", y = "gdp_pc_n3", colour = "NUTS3")
+```
+```{r}
+eu_data_nested |>
+  filter(nc_name == "Frankrike") |>
+  select(NUTS3_data) |>
+  unnest(NUTS3_data) |>
+  filter(n1 == "FR1", time == 2024) |>
+  select(n3, gdp_pc_n3) |>
+  arrange(desc(gdp_pc_n3)) |>
+  flextable() |>
+  colformat_double(j = "gdp_pc_n3", digits = 0) |>
+  autofit()
+```
+
 ## 10.4 Oppgave
+
+Plottet og tabellen viser at Paris (FR101) og Hauts-de-Seine (FR105) har betydelig høyere BNP per innbygger enn de øvrige NUTS3-regionene i Île-de-France. I 2024 hadde Paris et BNP per innbygger på 123 138, mens FR102 hadde 34 105. Forskjellene har også økt over tid. En mulig forklaring er at mange store selskaper, hovedkontorer og finansielle virksomheter er konsentrert i Paris og områdene rundt. De store forskjellene i BNP per innbygger forklarer hvorfor FR1 har en så høy Gini-koeffisient. Vi kan likevel ikke fastslå årsaken til forskjellene ut fra plottet og tabellen alene.
 
 # 11 Enkle modeller
 
@@ -787,6 +943,4 @@ Irland har tre NUTS2-regioner: IE04, IE05 og IE06. Gini har økt kraftig i alle 
 
 ## 11.12 Oppgave
 
-
 .
-

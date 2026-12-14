@@ -1055,4 +1055,9 @@ paste("Median:", signif(median(NUTS2_diff$mod_coeff$diff_gdp_per_capita, na.rm =
 t.test(NUTS2_diff$mod_coeff$diff_gdp_per_capita, mu = 0, alternative = "greater")
 ```
 
-.
+# KI
+Vi har brukt KI til veiledning for å utføre oppgavene. 
+
+https://l.messenger.com/l.php?u=https%3A%2F%2Fclaude.ai%2Fshare%2F3291218a-a1f5-4483-928d-788311df85ed&h=AUDOd_nCb9o116MWnerq32PMDTd6vF0Cfd7CnsGYHPpl5EY-jymPFgWWUs9d5nzEVLzLlJCjv9Lwbhe46-Rx9GESrvZOfw8CJ90dflUZV6-Z1b7n5-nJNq62jdfSSrm110YcFw 
+
+https://claude.ai/share/2e842c5f-cbf5-4f32-8a9a-14c03e7fd290 

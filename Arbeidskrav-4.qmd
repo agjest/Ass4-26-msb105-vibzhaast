@@ -922,25 +922,137 @@ Plottet og tabellen viser at Paris (FR101) og Hauts-de-Seine (FR105) har betydel
 ## 11.1 "Data Science" modeller
 
 ## 11.2 Oppgave
+```{r}
+n3_data <- eu_data_nested |> 
+  unnest(NUTS3_data) |> 
+  select(nc_name, n2, n3, time, gdp_pc_n3)
+```
+
+```{r}
+n2_data <- eu_data_nested |> 
+  unnest(NUTS2_data) |> 
+  select(nc_name, n2, time, gini_n2)
+```
+
+```{r}
+NUTS2_diff <- n3_data |> 
+  left_join(n2_data, by = join_by(nc_name, n2, time)) |> 
+  mutate(
+    diff_gdp_per_capita = c(NA, 100 * diff(gdp_pc_n3)),
+    diff_gini_nuts2 = c(NA, 100 * diff(gini_n2))
+  ) %>%
+  filter(complete.cases(.)) |> 
+  group_by(nc_name, n2) |> 
+  nest(.key = "NUTS2_diff")
+```
+
+```{r}
+unnest(NUTS2_diff, NUTS2_diff) |> 
+  ungroup() |> 
+  filter(!is.nan(gini_n2)) |> 
+  select(n2) |> 
+  distinct() |> 
+  nrow()
+```
 
 ## 11.3 Oppgave
+```{r}
+NUTS2_diff <- NUTS2_diff  |> 
+  group_by(nc_name, n2) |> 
+  mutate(
+    modell = map(
+      .x = NUTS2_diff,
+      .f = function(a_df) lm('diff_gini_nuts2 ~ diff_gdp_per_capita', data = a_df)
+    )
+  )
+```
 
 ## 11.4 Oppgave
+```{r}
+NUTS2_diff <- NUTS2_diff |> 
+  group_by(nc_name, n2) |> 
+  mutate(mod_coeff = bind_rows(map(.x = modell, .f = coef)))
+```
+
 
 ## 11.5 Oppgave
+```{r}
+NUTS2_diff <- NUTS2_diff  |> 
+  group_by(nc_name, n2) |> 
+  mutate(
+    mod_sum = bind_rows(
+      map(
+        .x = modell,
+        .f = glance
+        )
+    )
+    )
+```
+
 
 ## 11.6 Oppgave
+```{r}
+NUTS2_diff <- NUTS2_diff |> ungroup()
+
+# Høyest R²
+NUTS2_diff |>
+  mutate(r2 = mod_sum$r.squared) |>
+  slice_max(r2, n = 3) |>
+  select(nc_name, n2, r2)
+
+# Lavest R²
+NUTS2_diff |>
+  mutate(r2 = mod_sum$r.squared) |>
+  slice_min(r2, n = 3) |>
+  select(nc_name, n2, r2)
+```
+
 
 ## 11.7 Oppgave
+```{r}
+NUTS2_diff |>
+  ungroup() |>
+  mutate(koef = mod_coeff$diff_gdp_per_capita) |>
+  arrange(desc(koef)) |>
+  select(nc_name, n2, koef) |>
+  head(3)
+```
+
 
 ## 11.8 Oppgave
+```{r}
+sum(NUTS2_diff$mod_sum$p.value < 0.05, na.rm = TRUE)
+```
+
 
 ## 11.9 Oppgave
+```{r}
+ggplot(NUTS2_diff$mod_coeff, aes(x = diff_gdp_per_capita)) +
+  geom_density(na.rm = TRUE) +
+  geom_vline(
+    xintercept = mean(NUTS2_diff$mod_coeff$diff_gdp_per_capita, na.rm = TRUE),
+    linetype = "dashed",
+    colour = "darkgrey"
+  )
+```
+
 
 ## 11.10 Oppgave
+```{r}
+sum(NUTS2_diff$mod_coeff$diff_gdp_per_capita > 0, na.rm = TRUE)
+```
+
 
 ## 11.11 Oppgave
+```{r}
+paste("Mean:", signif(mean(NUTS2_diff$mod_coeff$diff_gdp_per_capita, na.rm = TRUE), 1))
+paste("Median:", signif(median(NUTS2_diff$mod_coeff$diff_gdp_per_capita, na.rm = TRUE), 1))
+```
+
 
 ## 11.12 Oppgave
+```{r}
+t.test(NUTS2_diff$mod_coeff$diff_gdp_per_capita, mu = 0, alternative = "greater")
+```
 
 .

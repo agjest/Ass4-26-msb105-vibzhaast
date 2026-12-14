@@ -2,6 +2,7 @@
 title: "Arbeidskrav-4"
 format: html
 editor: visual
+bibliography: references.bib
 ---
 
 ```{r}
@@ -404,6 +405,7 @@ eu_data |>
 Største verdi er 201.006 og miste verdi er 2.196. Vi har 648 med NA.
 
 ## 4.8 Oppgave
+
 ```{r}
 eu_data <- eu_data |>
   mutate(nc_name = case_when(
@@ -451,6 +453,7 @@ eu_data |>
 ## 5.1 Gini-koeffisient for NUTS2
 
 ## 5.2 Oppgave
+
 ```{r}
 gini_n2 <- eu_data |>
   group_by(n2, time, n1, nc, nc_name) |> 
@@ -464,13 +467,14 @@ gini_n2 <- eu_data |>
   ) 
 ```
 
-
 ## 5.3 Oppgave
+
 ```{r}
 gini_n2 |>
   select(gini_n2, num_reg_n2, pop_n2, gdp_n2, gdp_pc_n2) |>
   summary()
 ```
+
 ```{r}
 gini_n2 |>
   summarise(
@@ -481,13 +485,15 @@ gini_n2 |>
     maks_reg = max(num_reg_n2)
   )
 ```
-Den minste verdien for gini_n2 er 0,00023 og den største er 0,481. Noen NUTS2-reginoer har altså nesten helt jevnt fordelt verdiskapning mellom NUTS3-regionene, mens andre har tydelig sentralisert verdiskapning 
+
+Den minste verdien for gini_n2 er 0,00023 og den største er 0,481. Noen NUTS2-reginoer har altså nesten helt jevnt fordelt verdiskapning mellom NUTS3-regionene, mens andre har tydelig sentralisert verdiskapning
 
 Vi har 1081 NA-verdier for gini_n2. De fleste kommer av at NUTS2-regionen bare har en NUTS3-region. Da blir Gini NaN, fordi koeffisienten ikke er definert for en region. Ellers kan det skyldes manglende data for gdp_pc_n3.
 
-Det minste antallet NUTS3-regioner i en NUTS2-region er 1, og det største er 23. 
+Det minste antallet NUTS3-regioner i en NUTS2-region er 1, og det største er 23.
 
 ## 5.4 Oppgave
+
 ```{r}
 gini_lav <- gini_n2 |>
   filter(gini_n2 < 0.001) |>
@@ -498,9 +504,11 @@ gini_lav |> print(n = 50)
 
 gini_lav |> count(num_reg_n2)
 ```
-Det er fire observasjoner med Gini under 0,001: AT34 (Østerrike, 2022), DK02 (Danmark, 2019), ITF2 (Italia, 2005) og SK03 (Slovakia, 2004). Felles for alle er at NUTS2-regionen bare består av to NUTS3-regioner (num_reg_n2 =2), og at disse to hadde nesten lik BNP per innbygger det året. Da blir Gini nesten 0. Det betyr ikke at verdiskapningen er jevnt fordelt i en større regional sammenheng. Det viser at Gini er et svakt mål når det bare er to underregioner å sammenligne. Det er også bare enkeltår for hver region, så den lave verdien er mer tilfeldig enn et stabilt kjennetegn. 
+
+Det er fire observasjoner med Gini under 0,001: AT34 (Østerrike, 2022), DK02 (Danmark, 2019), ITF2 (Italia, 2005) og SK03 (Slovakia, 2004). Felles for alle er at NUTS2-regionen bare består av to NUTS3-regioner (num_reg_n2 =2), og at disse to hadde nesten lik BNP per innbygger det året. Da blir Gini nesten 0. Det betyr ikke at verdiskapningen er jevnt fordelt i en større regional sammenheng. Det viser at Gini er et svakt mål når det bare er to underregioner å sammenligne. Det er også bare enkeltår for hver region, så den lave verdien er mer tilfeldig enn et stabilt kjennetegn.
 
 ## 5.5 Oppgave
+
 ```{r}
 gini_n1 <- eu_data |>
   group_by(n1, time, nc, nc_name) |>
@@ -520,6 +528,7 @@ gini_n1 |>
 ```
 
 ## 5.6 Oppgave
+
 ```{r}
 gini_nc <- eu_data |>
   group_by(nc, time, nc_name) |>
@@ -537,40 +546,198 @@ gini_nc |>
   summary() |>
   print(width = 80)
 ```
+
 Gini på landnivå varierer fra 0,111 til 0,399, med median 0,210 og gjennomsnitt 0,215. Halvparten av observasjonene ligger mellom 0,175 og 0,256. I land med lav Gini er verdiskapningen nokså jevnt fordelt mellom NUTS3-regionene. I land med høy Gini er den mer sentralisert til noen få regioner, ofte rundt hovedstaden. Vi har 71 NA, som kommer av land med bare en NUTS3-region, der Gini ikke er definert.
 
-Antall NUTS3-regioner per land varierer fra 1 til 400, med median 20. Land med en region får ingen Gini. Den store forkjellen betyr at Gini ikke er helt sammenlignbar mellom land. Land med mange små regioner vil vanligvis få høyere målt ulikhet enn land med få store regioner. 
-
+Antall NUTS3-regioner per land varierer fra 1 til 400, med median 20. Land med en region får ingen Gini. Den store forkjellen betyr at Gini ikke er helt sammenlignbar mellom land. Land med mange små regioner vil vanligvis få høyere målt ulikhet enn land med få store regioner.
 
 # 6 "Nestete" datastrukturer
 
 ## 6.1 Oppgave
 
+```{r}
+gini_n3_nest <- eu_data |> 
+  group_by(nc_name, nc) |> 
+  nest(.key = "NUTS3_data") |> 
+  ungroup()
+```
+
 ## 6.2 Oppgave
+
+```{r}
+#| label: nest-n2
+gini_NUTS2_nest <- gini_n2 |>
+  group_by(nc_name, nc) |>
+  nest(.key = "NUTS2_data") |>
+  ungroup()
+```
 
 ## 6.3 Oppgave
 
+```{r}
+#| label: nest-n1
+gini_NUTS1_nest <- gini_n1 |>
+  group_by(nc_name, nc) |>
+  nest(.key = "NUTS1_data") |>
+  ungroup()
+```
+
 ## 6.4 Oppgave
+
+```{r}
+#| label: nest-nc
+gini_NUTSc_nest <- gini_nc |>
+  group_by(nc_name, nc) |>
+  nest(.key = "NUTSc_data") |>
+  ungroup()
+```
 
 ## 6.5 Oppgave
 
+```{r}
+gini_NUTSeu_nest <- eu_data |>
+  group_by(time) |> 
+  summarise(
+    gini_eu = DescTools::Gini(gdp_pc_n3, weights = pop_n3, na.rm = TRUE),
+    num_reg_eu = n(),
+    .groups = "drop"
+  ) 
+```
+
 ## 6.6 Oppgave
+
+```{r}
+#| label: fig-gini-NUTS3
+#| fig-cap: "Utviklingen i Gini-koeffisienten for NUTS3 regioner i EU i perioden 2000 – 2024."
+gini_NUTSeu_nest |>
+  mutate(time = as.numeric(as.character(time))) |>
+  ggplot(aes(x = time, y = gini_eu)) +
+  geom_line() +
+  scale_y_continuous(limits = c(0, 0.35)) +
+  labs(x = "Year", y = "gini_eu")
+```
 
 ## 6.7 Oppgave
 
+Gini-koeffisienten for NUTS3-regionene i EU har falt fra rundt 0,32 i 2000 til rundt 0,25 i 2024. Fallet var størst fram til omkring 2011. Deretter flatet kurven ut, før den falt litt igjen etter 2021. Verdiskapningen er altså blitt jevnere fordelt mellom regionene og det tyder på at tiltaket virker. Plottet viser likevel bare en sammenheng over tid. Andre forhold, som rask vekst i de nye medlemslandene i Øst-Europa, kan også forklare nedgangen.
+
 ## 6.8 Oppgave
+
+```{r}
+#| label: eu-data-nested
+eu_data_nested <- gini_n3_nest |>
+  left_join(gini_NUTS2_nest, by = join_by(nc_name, nc)) |>
+  left_join(gini_NUTS1_nest, by = join_by(nc_name, nc)) |>
+  left_join(gini_NUTSc_nest, by = join_by(nc_name, nc))
+
+eu_data_nested
+```
 
 # 7 Resultatet
 
+Datasettene ligner datasettene i oppgaven.
+
 # 8 Plots som viser utviklingen
+
+```{r}
+#| label: gini-nc-long
+gini_nc_long <- eu_data_nested |>
+  select(nc_name, NUTSc_data) |>
+  unnest(NUTSc_data) |>
+  mutate(time = as.numeric(as.character(time)))
+```
 
 ## 8.1 Oppgave
 
+```{r}
+#| label: fig-gini-nc
+#| fig-cap: "Utviklingen over tid for Gini-koeffisienten for de 29 landene."
+gini_nc_long |>
+  filter(!is.na(gini_nc)) |>
+  ggplot(aes(x = time, y = gini_nc, group = nc_name, colour = nc_name)) +
+  geom_line() +
+  labs(x = "Year", y = "gini_nc", colour = NULL)
+```
+
 ## 8.2 Oppgave
+
+```{r}
+#| label: tbl-gini-2024
+#| tbl-cap: "Gini-koeffisient for gnp i 2024. Kypros og Luxemburg har bare en sone og følgelig ingen Gini-koeffisient."
+gini_nc_long |>
+  filter(time == 2024) |>
+  select(nc_name, gini_nc) |>
+  arrange(desc(gini_nc)) |>
+  flextable() |>
+  colformat_double(j = "gini_nc", digits = 3)
+```
 
 ## 8.3 Oppgave
 
+```{r}
+#| label: gini-endring
+gini_nc_gruppe <- eu_data_nested |>
+  select(nc_name, NUTSc_data) |>
+  unnest(NUTSc_data) |>
+  mutate(time = as.numeric(as.character(time))) |>
+  select(nc_name, time, gini_nc)
+
+gini_endring <- gini_nc_gruppe |>
+  group_by(nc_name) |>
+  summarise(
+    gini_forste = gini_nc[time == 2000],
+    gini_2024 = gini_nc[time == 2024],
+    .groups = "drop"
+  ) |>
+  filter(!is.na(gini_forste), !is.na(gini_2024)) |>
+  mutate(gruppe = if_else(gini_2024 < gini_forste, "lavere", "hoyere"))
+
+gini_nc_gruppe <- gini_nc_gruppe |>
+  inner_join(gini_endring |> select(nc_name, gruppe), by = join_by(nc_name))
+
+gini_endring |> count(gruppe)
+```
+
+```{r}
+#| label: fig-gini-lavere
+#| fig-cap: "Land med lavere regional ulikhet i 2024 enn første år vi har data for."
+gini_nc_gruppe |>
+  filter(gruppe == "lavere") |>
+  ggplot(aes(x = time, y = gini_nc, group = nc_name, colour = nc_name)) +
+  geom_line() +
+  labs(x = "Year", y = "gini_nc")
+```
+
+```{r}
+#| label: fig-gini-hoyere
+#| fig-cap: "Land med høyere regional ulikhet i 2024 enn første år vi har data for."
+#| fig-height: 7
+gini_nc_gruppe |>
+  filter(gruppe == "hoyere") |>
+  ggplot(aes(x = time, y = gini_nc, group = nc_name, colour = nc_name)) +
+  geom_line() +
+  labs(x = "Year", y = "gini_nc")
+```
+
 ## 8.4 Oppgave
+
+```{r}
+#| label: fig-gini-irland
+#| fig-cap: "Utviklingen i Gini-koeffisienten for NUTS2-regionene i Irland."
+eu_data_nested |>
+  filter(nc_name == "Irland") |>
+  select(NUTS2_data) |>
+  unnest(NUTS2_data) |>
+  mutate(time = as.numeric(as.character(time))) |>
+  filter(!is.na(gini_n2)) |>
+  ggplot(aes(x = time, y = gini_n2, group = n2, colour = n2)) +
+  geom_line() +
+  labs(x = "Year", y = "gini_n2", colour = "NUTS2")
+```
+
+Irland har tre NUTS2-regioner: IE04, IE05 og IE06. Gini har økt kraftig i alle tre over perioden. IE06 har nesten hele tiden høyest Gini. den stiger rundt 0,3 i 2000 til rundt 0,46 i 2024, fordi versiskapningen i økende grad samler seg i Dublin. IE05 lå på rundt 0,15 til 0,18 frem til 2014, men steg kreftig fra 2015 til over 0,40 og nådde en topp på nesten 0,48 i 2022. IE04 svinger mer, men går også opp, fra rundt 0,14 til rundt 0,29.
+
+Årsaken kan være at Irland har lav selskapsskatt. Derfor har mange store internasjonale selskaper, som Apple, lagt erupeiske hovedkontor og patenter dit. Overskuddet deres blir regnet med i irsk BNP, selv om lite av pengene blir igjen i landet. I 2015 flyttet flere selskaper store verdier til Irland @leprecha2026.
 
 # 9 Hvordan er verdiskapningen fordelt mellom regionene i ulike land?
 
@@ -619,3 +786,7 @@ Antall NUTS3-regioner per land varierer fra 1 til 400, med median 20. Land med e
 ## 11.11 Oppgave
 
 ## 11.12 Oppgave
+
+
+.
+
